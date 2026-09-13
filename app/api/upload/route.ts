@@ -27,11 +27,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Create unique filename
+    // Create unique filename with clean safe fallback
     const originalName = file.name || "upload.png";
-    const ext = path.extname(originalName) || ".png";
-    const sanitizeName = path.basename(originalName, ext).replace(/[^a-zA-Z0-9_-]/g, "_");
-    const filename = `${Date.now()}-${sanitizeName}${ext}`;
+    const ext = (path.extname(originalName) || ".png").toLowerCase();
+    const rawStem = path.basename(originalName, ext).replace(/[^a-zA-Z0-9_-]/g, "");
+    const safeStem = rawStem.length > 0 ? rawStem.slice(0, 30) : "img";
+    const filename = `${Date.now()}-${safeStem}${ext}`;
 
     const uploadDir = path.join(process.cwd(), "public", "uploads");
 

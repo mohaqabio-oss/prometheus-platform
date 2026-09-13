@@ -10,6 +10,7 @@ import {
   MapPin, ExternalLink, Sparkles, Check, Globe
 } from "lucide-react";
 import { getArticlePublicUrl } from "@/lib/routes";
+import { SafeImage } from "@/components/ui/safe-image";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -112,11 +113,12 @@ export default async function ProjectDetailPage({ params }: Props) {
       <section className="relative overflow-hidden bg-gradient-to-b from-[#141C2F] via-[#0A0F1D] to-[#0A0F1D] border-b border-[#1E293B]">
         {/* Cover image banner container */}
         {project.coverImage ? (
-          <div className="relative w-full h-56 sm:h-72 lg:h-96 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0F1D] via-[#0A0F1D]/50 to-transparent z-10" />
-            <img
+          <div className="relative w-full h-56 sm:h-72 lg:h-96 overflow-hidden bg-[#0A0F1D]">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0F1D] via-[#0A0F1D]/50 to-transparent z-10 pointer-events-none" />
+            <SafeImage
               src={project.coverImage}
               alt={project.title}
+              fallbackType="project"
               className="w-full h-full object-cover"
             />
           </div>
@@ -498,8 +500,8 @@ function ArticleList({ articles }: { articles: any[] }) {
         >
           <div className="flex items-start gap-4">
             {article.coverImage && (
-              <div className="w-20 h-16 rounded-lg overflow-hidden shrink-0">
-                <img src={article.coverImage} alt="" className="w-full h-full object-cover" />
+              <div className="w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-[#0A0F1D]">
+                <SafeImage src={article.coverImage} alt="" fallbackType="article" className="w-full h-full object-cover" />
               </div>
             )}
             <div className="flex-1 min-w-0">

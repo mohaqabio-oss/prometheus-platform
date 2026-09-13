@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build --webpack",
+    "build": "next build",
+    "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate",
-    "db:push": "prisma db push --accept-data-loss",
-    "seed": "npx tsx prisma/seed.ts",
-    "import-data": "npx tsx prisma/import-csv.ts"
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:import": "ts-node prisma/import-csv.ts"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
@@ -18,6 +18,7 @@
     "@ducanh2912/next-pwa": "^10.2.9",
     "@prisma/client": "^6.4.1",
     "@supabase/supabase-js": "^2.112.3",
+    "@tiptap/core": "^3.31.3",
     "@tiptap/extension-color": "^3.30.2",
     "@tiptap/extension-font-family": "^3.30.2",
     "@tiptap/extension-highlight": "^3.30.2",
@@ -53,10 +54,12 @@
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@types/three": "^0.185.4",
+    "csv-parser": "^3.2.1",
     "eslint": "^9.20.1",
     "eslint-config-next": "15.1.7",
-    "prisma": "^6.4.1",
+    "prisma": "^6.1.0",
     "tailwindcss": "^4.0.7",
+    "ts-node": "^10.9.2",
     "tsx": "^4.23.12",
     "typescript": "^5.7.3"
   }

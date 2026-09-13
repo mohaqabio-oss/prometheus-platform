@@ -21,10 +21,11 @@ export default async function AdminArticlesPage() {
   const session = await getSession();
   const articles = await getAdminArticlesList();
 
+  const userRoles = session?.roles || [];
   const isAuthorOnly =
-    session?.roles.includes("AUTHOR") &&
-    !session?.roles.includes("POST_EDITOR") &&
-    !session?.roles.includes("ADMIN");
+    userRoles.includes("AUTHOR") &&
+    !userRoles.includes("POST_EDITOR") &&
+    !userRoles.includes("ADMIN");
 
   const getStatusBadge = (status: ArticleStatus) => {
     switch (status as string) {
@@ -69,7 +70,7 @@ export default async function AdminArticlesPage() {
       {/* Role Notice Banner */}
       <div className="p-4 rounded-2xl bg-[#0D0D0D] border border-[#6B7280]/20 flex items-center justify-between text-xs font-mono">
         <span className="text-[#6B7280]">
-          مسجل الدخول باسم <strong className="text-white">{session?.fullName}</strong> ({session?.roles.join(", ")})
+          مسجل الدخول باسم <strong className="text-white">{session?.fullName || "المشرف"}</strong> ({userRoles.join(", ") || "ADMIN"})
         </span>
         <span className="text-[#E84A0C]">
           {isAuthorOnly ? "عرض الكاتب (مقالاتك الشخصية)" : "عرض هيئة التحرير (جميع المقالات)"}
@@ -151,7 +152,7 @@ export default async function AdminArticlesPage() {
 
                     {/* Date */}
                     <td className="p-4 font-mono text-[#6B7280] text-[11px]">
-                      {new Date(art.createdAt).toLocaleDateString("ar-SA")}
+                      {art.createdAt ? new Date(art.createdAt).toLocaleDateString("ar-SA") : "—"}
                     </td>
 
                     {/* Actions */}

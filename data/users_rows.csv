@@ -1,0 +1,5 @@
+id,email,fullName,password,image,role,roles,createdAt,updatedAt
+34297d3a-fbb3-4b0c-9059-15801fa2b1eb,mustafa@prometheus.local,مصطفى ابراهيم,$2b$10$AZsDWCG7h8KuJpTYCHMPa.9bPntL.OFviwJHtJ9bKrXJ9JdcFCYfO,,AUTHOR,"[""AUTHOR""]",2026-09-05 20:09:09.322,2026-09-05 20:09:09.322
+5c64a841-3086-4dbf-837b-ce8a75d9c994,lbas1626@gmail.com,عباس,$2b$10$/YtV8tGF8X6yO.zlbs6P8ebP50xZNzqFoPCZVeDlfpZgsFImS7ff.,,POST_EDITOR,"[""POST_EDITOR""]",2026-09-05 20:00:24.161,2026-09-05 20:00:24.161
+c2f0ac31-6c03-4432-875f-cf8f27241af3,noor@prometheus.com,نور,$2b$10$WkQiV2kOiPIU3GQp4/P9x.IQgnJAu05zHqypycWM2ahvUctypgfiO,,HR_EDITOR,"[""HR_EDITOR""]",2026-09-05 17:27:24.731,2026-09-05 17:27:24.731
+f53490f5-fe45-43fe-83ea-eeabe330ec57,mahdimujbil94@gmail.com,مهدي,$2b$10$y.NmcGLYXfnQapArZQYaV.dXJxqw6L3VeqI8FhlNLBFN0gs4RJ86.,,AUTHOR,"[""AUTHOR""]",2026-09-05 20:11:10.183,2026-09-05 20:11:10.183

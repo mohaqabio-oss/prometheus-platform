@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db/prisma";
 import {
   FolderGit2, Users, FileText, CheckCircle2, Clock, Circle, ChevronLeft,
 } from "lucide-react";
+import { SafeImage } from "@/components/ui/safe-image";
 
 export const metadata: Metadata = {
   title: "المشاريع البحثية | بروميثيوس",
@@ -67,16 +68,14 @@ export default async function ProjectsPublicPage() {
                 <Link key={project.id} href={`/projects/${project.slug}`}
                   className="group archival-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300">
                   {/* Cover */}
-                  {project.coverImage ? (
-                    <div className="h-48 overflow-hidden">
-                      <img src={project.coverImage} alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    </div>
-                  ) : (
-                    <div className="h-48 bg-gradient-to-br from-[#1A2B4A] to-[#0D0D0D] flex items-center justify-center">
-                      <FolderGit2 className="w-16 h-16 text-[#6B7280]/30" />
-                    </div>
-                  )}
+                  <div className="h-48 overflow-hidden bg-[#0D0D0D]">
+                    <SafeImage
+                      src={project.coverImage}
+                      alt={project.title}
+                      fallbackType="project"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
 
                   <div className="p-6 space-y-3">
                     {/* Status */}

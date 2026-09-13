@@ -10,6 +10,7 @@ import { Search, Clock, FileText, Sparkles, Calendar, User } from "lucide-react"
 import { getPublicArticlesAction } from "@/app/actions/article-actions";
 import { getSiteSettings } from "@/app/actions/website-actions";
 import { ArticleType } from "@prisma/client";
+import { SafeImage } from "@/components/ui/safe-image";
 
 export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -139,10 +140,11 @@ export default function BlogPage() {
                 
                 {/* Image if available */}
                 {article.coverImage && (
-                  <div className="aspect-video w-full rounded-xl overflow-hidden mb-2 border border-white/10">
-                    <img
+                  <div className="aspect-video w-full rounded-xl overflow-hidden mb-2 border border-white/10 bg-[#080C16]">
+                    <SafeImage
                       src={article.coverImage}
                       alt={article.title}
+                      fallbackType="article"
                       className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
                     />
                   </div>

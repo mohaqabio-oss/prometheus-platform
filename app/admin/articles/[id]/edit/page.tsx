@@ -16,58 +16,109 @@ export const dynamic = "force-dynamic";
 interface EditArticlePageProps {
   params: Promise<{
     id: string;
-  }>;
+  }> | {
+    id: string;
+  };
 }
 
 export default async function EditArticlePage({ params }: EditArticlePageProps) {
-  const { id } = await params;
+  const resolvedParams = params instanceof Promise || typeof (params as any)?.then === "function" ? await params : params;
+  const rawId = resolvedParams?.id || "";
+  const id = rawId ? decodeURIComponent(rawId) : "";
+
+  if (!id && !rawId) {
+    notFound();
+  }
 
   let article: any = null;
   let availableMembers: any[] = [];
   let availablePartners: any[] = [];
 
   try {
-    [article, availableMembers, availablePartners] = await Promise.all([
-      prisma.article.findUnique({
-        where: { id },
+    const [fetchedArticle, members, partners] = await Promise.all([
+      prisma.article.findFirst({
+        where: {
+          OR: [{ id: rawId }, { id }, { slug: rawId }, { slug: id }],
+        },
         include: {
           author: true,
           authors: true,
           category: true,
+          memberRoles: { include: { member: true } },
           partners: { include: { partner: true } },
         },
+      }).catch((err) => {
+        console.error("Prisma error in EditArticlePage findFirst:", err);
+        return null;
       }),
-      getMembersForSelectAction(),
-      getPartnersForSelectAction(),
+      getMembersForSelectAction().catch(() => []),
+      getPartnersForSelectAction().catch(() => []),
     ]);
-  } catch (e) {}
+
+    article = fetchedArticle;
+    availableMembers = Array.isArray(members) ? members : [];
+    availablePartners = Array.isArray(partners) ? partners : [];
+  } catch (e) {
+    console.error("Error loading article for edit:", e);
+  }
 
   if (!article) {
     notFound();
   }
 
+  // Safely parse sources
+  let parsedSources: string[] = [];
+  if (Array.isArray(article.sources)) {
+    parsedSources = article.sources;
+  } else if (typeof article.sources === "string") {
+    try {
+      const p = JSON.parse(article.sources);
+      if (Array.isArray(p)) parsedSources = p;
+    } catch {}
+  }
+
+  // Safely parse guest authors
+  let parsedGuestAuthors: string[] = [];
+  if (Array.isArray(article.guestAuthors)) {
+    parsedGuestAuthors = article.guestAuthors;
+  } else if (typeof article.guestAuthors === "string") {
+    try {
+      const p = JSON.parse(article.guestAuthors);
+      if (Array.isArray(p)) parsedGuestAuthors = p;
+    } catch {}
+  }
+
   const articleForEditor = {
     id: article.id,
-    slug: article.slug,
-    title: article.title,
+    slug: article.slug || "",
+    title: article.title || "",
     excerpt: article.excerpt || "",
-    content: article.content,
+    content: article.content || "",
     categoryName: article.category?.name || "عام",
     coverImage: article.coverImage || undefined,
-    status: article.status,
-    type: article.type,
-    sources: article.sources || [],
-    guestAuthors: article.guestAuthors || [],
-    authors: article.authors?.map((a: any) => ({
+    status: article.status || "DRAFT",
+    type: article.type || "BLOG",
+    sources: parsedSources,
+    guestAuthors: parsedGuestAuthors,
+    authors: (article.authors || []).map((a: any) => ({
       id: a.id,
-      name: a.name,
+      name: a.name || "",
       title: a.role || "مؤلف مشارك",
-    })) || [],
-    partners: article.partners?.map((p: any) => ({
-      id: p.partner.id,
-      name: p.partner.name,
-      logoUrl: p.partner.logoUrl,
-    })) || [],
+    })),
+    memberRoles: (article.memberRoles || [])
+      .filter((mr: any) => mr && (mr.member || mr.memberId))
+      .map((mr: any) => ({
+        memberId: mr.memberId || mr.member?.id,
+        roleName: mr.roleName || "مؤلف مشارك",
+      })),
+    partners: (article.partners || [])
+      .filter((p: any) => p && (p.partner || p.partnerId))
+      .map((p: any) => ({
+        id: p.partner?.id || p.partnerId,
+        name: p.partner?.name || "شريك",
+        logoUrl: p.partner?.logoUrl || "",
+        roleName: p.roleName || "شريك إعلامي",
+      })),
   };
 
   return (

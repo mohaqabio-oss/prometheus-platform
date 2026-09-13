@@ -11,6 +11,7 @@ import {
   FileText, Users, Award, ChevronLeft,
 } from "lucide-react";
 import { getArticlePublicUrl } from "@/lib/routes";
+import { SafeImage } from "@/components/ui/safe-image";
 
 interface MemberProfilePageProps {
   params: Promise<{ id: string }>;
@@ -188,8 +189,8 @@ export default async function SingleMemberProfilePage({ params }: MemberProfileP
                 <Link key={pr.project.id} href={`/projects/${pr.project.slug}`}
                   className="group archival-card rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300">
                   {pr.project.coverImage && (
-                    <div className="h-28 overflow-hidden">
-                      <img src={pr.project.coverImage} alt={pr.project.title}
+                    <div className="h-28 overflow-hidden bg-[#1E293B]">
+                      <SafeImage src={pr.project.coverImage} alt={pr.project.title} fallbackType="project"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   )}
@@ -291,8 +292,8 @@ function ArticleCard({ article, memberId, type }: { article: any; memberId: stri
     <Link href={getArticlePublicUrl(article.slug, type)}
       className="group archival-card rounded-xl p-5 flex items-start gap-4 hover:shadow-lg transition-all duration-200">
       {article.coverImage && (
-        <div className="w-20 h-16 rounded-lg overflow-hidden shrink-0">
-          <img src={article.coverImage} alt="" className="w-full h-full object-cover" />
+        <div className="w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-[#1E293B]">
+          <SafeImage src={article.coverImage} alt="" fallbackType="article" className="w-full h-full object-cover" />
         </div>
       )}
       <div className="flex-1 min-w-0">

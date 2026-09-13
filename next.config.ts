@@ -34,35 +34,67 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    unoptimized: true,
+    dangerouslyAllowSVG: true,
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "pmthiq.online",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.pmthiq.online",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "pmthiq.online",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "localhost",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "*.supabase.co",
-        port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "*.supabase.in",
-        port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "*.supabase.net",
-        port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
         hostname: SUPABASE_HOSTNAME,
-        port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "images.unsplash.com",
-        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.amazonaws.com",
         pathname: "/**",
       },
     ],

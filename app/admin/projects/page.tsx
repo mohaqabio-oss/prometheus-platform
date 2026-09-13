@@ -7,6 +7,7 @@ import {
   FolderGit2, Plus, Users, FileText, CheckCircle2,
   Clock, Circle, Trash2, Edit3, Calendar, GraduationCap,
 } from "lucide-react";
+import { SafeImage } from "@/components/ui/safe-image";
 
 const STATUS_MAP: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
   PLANNED:     { label: "مخطط له",      icon: <Circle className="w-3 h-3" />,       color: "text-blue-400 bg-blue-500/10 border-blue-500/30" },
@@ -79,16 +80,14 @@ export default async function AdminProjectsPage() {
                 className="bg-[#0D0D0D] border border-[#6B7280]/20 rounded-2xl overflow-hidden hover:border-[#E84A0C]/30 transition-all duration-200 group shadow-lg flex flex-col justify-between">
                 <div>
                   {/* Cover */}
-                  {project.coverImage ? (
-                    <div className="h-40 overflow-hidden">
-                      <img src={project.coverImage} alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    </div>
-                  ) : (
-                    <div className="h-40 bg-gradient-to-br from-[#1A2B4A] to-[#0D0D0D] flex items-center justify-center">
-                      <FolderGit2 className="w-12 h-12 text-[#6B7280]/30" />
-                    </div>
-                  )}
+                  <div className="h-40 overflow-hidden bg-[#0D0D0D]">
+                    <SafeImage
+                      src={project.coverImage}
+                      alt={project.title}
+                      fallbackType="project"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
 
                   <div className="p-5 space-y-3">
                     {/* Status & Type Badges */}

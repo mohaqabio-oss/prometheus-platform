@@ -61,8 +61,8 @@ export async function middleware(req: NextRequest) {
     const userRoles: string[] = Array.isArray(rawRoles)
       ? rawRoles.map(String)
       : typeof rawRoles === "string"
-      ? [rawRoles]
-      : [];
+        ? [rawRoles]
+        : [];
 
     if (session.role && typeof session.role === "string" && !userRoles.includes(session.role)) {
       userRoles.push(session.role);
@@ -127,12 +127,13 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/api") ||
       pathname.startsWith("/verify") ||
       pathname.startsWith("/attendance") ||
+      pathname.startsWith("/PtPost") ||
       pathname.startsWith("/post")
     ) {
       return NextResponse.next();
     }
     const url = req.nextUrl.clone();
-    url.pathname = `/post${pathname === "/" ? "" : pathname}`;
+    url.pathname = `/PtPost${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
   }
 

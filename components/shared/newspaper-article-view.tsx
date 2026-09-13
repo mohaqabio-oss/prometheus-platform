@@ -1,9 +1,12 @@
-import React from "react";
+"use client";
+
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { getArticlePublicUrl } from "@/lib/routes";
+import { SafeImage } from "@/components/ui/safe-image";
 import {
   ArrowLeft,
   Clock,
@@ -57,6 +60,23 @@ export function NewspaperArticleView({
         month: "long",
         day: "numeric",
       });
+
+  useEffect(() => {
+    // Hide missing images in article body so Safari/iPad doesn't show blue [?] icons
+    const handleBrokenImages = () => {
+      const images = document.querySelectorAll(".article-body img");
+      images.forEach((img) => {
+        const imageElement = img as HTMLImageElement;
+        imageElement.onerror = () => {
+          imageElement.style.display = "none";
+        };
+        if (imageElement.complete && imageElement.naturalWidth === 0) {
+          imageElement.style.display = "none";
+        }
+      });
+    };
+    handleBrokenImages();
+  }, [article.content]);
 
   return (
     <article className="py-10 sm:py-16 bg-[#FCFBF9] min-h-screen !text-stone-900 animate-fade-in font-sans selection:bg-red-200 selection:!text-red-900">
@@ -167,9 +187,10 @@ export function NewspaperArticleView({
             {article.coverImage && (
               <figure className="mb-10">
                 <div className="border border-stone-300 bg-white p-1 shadow-sm">
-                  <img
+                  <SafeImage
                     src={article.coverImage}
                     alt={article.title}
+                    fallbackType="article"
                     className="w-full h-auto max-h-[550px] object-cover grayscale-[15%] contrast-[1.05]"
                   />
                 </div>
@@ -304,7 +325,7 @@ export function NewspaperArticleView({
                       className="p-4 bg-white border border-stone-300 hover:border-black transition-colors flex items-center gap-3 group"
                     >
                       <div className="w-12 h-12 bg-stone-50 border border-stone-200 p-1 flex items-center justify-center shrink-0">
-                        <img src={pa.partner?.logoUrl || pa.logoUrl} alt={pa.partner?.name || pa.name} className="w-full h-full object-contain" />
+                        <SafeImage src={pa.partner?.logoUrl || pa.logoUrl} alt={pa.partner?.name || pa.name} fallbackType="partner" className="w-full h-full object-contain" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className="font-['Playfair_Display',serif] text-sm font-bold !text-black group-hover:!text-red-800 transition-colors truncate">

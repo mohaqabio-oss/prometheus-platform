@@ -1,14 +1,10 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 // ==========================================
@@ -25,15 +21,14 @@ enum RoleType {
 }
 
 model User {
-  id        String     @id @default(uuid())
-  email     String     @unique
+  id        String   @id @default(uuid())
+  email     String   @unique
   fullName  String?
-  password  String     @default("")
+  password  String   @default("")
   image     String?
-  role      RoleType   @default(MEMBER)
-  roles     RoleType[] @default([MEMBER])
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt @default(now())
+  role      RoleType @default(MEMBER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   articles Article[]
 
@@ -51,20 +46,20 @@ enum MemberStatus {
 }
 
 model Member {
-  id             String              @id @default(uuid())
-  fullName       String
-  title          String?
-  departmentName String?
-  bio            String?
-  profileImage   String?
-  avatarUrl      String?
-  volunteerHours Int                 @default(0)
-  status         MemberStatus        @default(ACTIVE)
-  leadershipTier String              @default("Regular")
-  joinDate       DateTime            @default(now())
-  customSections Json?
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt @default(now())
+  id              String       @id @default(uuid())
+  fullName        String
+  title           String?
+  departmentName  String?
+  bio             String?      @db.Text
+  profileImage    String?      @db.LongText
+  avatarUrl       String?      @db.LongText
+  volunteerHours  Int          @default(0)
+  status          MemberStatus @default(ACTIVE)
+  leadershipTier  String       @default("Regular")
+  joinDate        DateTime     @default(now())
+  customSections  Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
 
   certificates Certificate[]
   projectRoles ProjectRole[]
@@ -77,14 +72,14 @@ model Certificate {
   id              String   @id @default(uuid())
   certificateCode String   @unique
   title           String
-  description     String
+  description     String   @db.Text
   issuedAt        DateTime @default(now())
   memberId        String?
   member          Member?  @relation(fields: [memberId], references: [id], onDelete: Cascade)
   projectId       String?
   project         Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
   createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 
   @@map("certificates")
 }
@@ -95,7 +90,7 @@ model Certificate {
 
 model JournalSetting {
   id        String   @id @default(cuid())
-  key       String   @unique // e.g. "publication_ethics", "about_journal"
+  key       String   @unique
   title     String
   content   String   @db.Text
   updatedAt DateTime @updatedAt
@@ -106,8 +101,8 @@ model JournalSetting {
 model EditorialMember {
   id          String   @id @default(cuid())
   name        String
-  role        String   // e.g. "رئيس التحرير", "محرر علمي"
-  institution String?  // Affiliation / University
+  role        String
+  institution String?
   bio         String?  @db.Text
   avatarUrl   String?
   order       Int      @default(0)
@@ -136,9 +131,9 @@ model Category {
   id          String    @id @default(uuid())
   name        String    @unique
   slug        String    @unique
-  description String?
+  description String?   @db.Text
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
   articles    Article[]
 
   @@map("categories")
@@ -151,8 +146,8 @@ model Article {
   excerpt      String?             @db.Text
   content      String              @db.Text
   coverImage   String?             @db.Text
-  sources      String[]            @default([])
-  guestAuthors String[]            @default([])
+  sources      Json?               // MySQL array alternative
+  guestAuthors Json?               // MySQL array alternative
   status       ArticleStatus       @default(DRAFT)
   type         ArticleType         @default(BLOG)
   viewCount    Int                 @default(0)
@@ -165,8 +160,10 @@ model Article {
   memberRoles  ArticleMemberRole[]
   partners     PartnerArticle[]
   projects     ProjectArticle[]
+  comments     ArticleComment[]
+  ratings      ArticleRating[]
   createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt @default(now())
+  updatedAt    DateTime            @default(now()) @updatedAt
 
   @@map("articles")
 }
@@ -206,11 +203,11 @@ model Partner {
   slug        String           @unique
   description String?          @db.Text
   bio         String?          @db.Text
-  logoUrl     String
-  websiteUrl  String?
+  logoUrl     String           @db.Text
+  websiteUrl  String?          @db.Text
   order       Int              @default(0)
   createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt @default(now())
+  updatedAt   DateTime         @default(now()) @updatedAt
 
   articles    PartnerArticle[]
   projects    PartnerProject[]
@@ -245,7 +242,7 @@ model PartnerProject {
 }
 
 // ==========================================
-// PROJECTS, ACTIVITIES & RESEARCH ECOSYSTEM MODELS
+// PROJECTS & SESSIONS MODELS
 // ==========================================
 
 enum ProjectStatus {
@@ -280,16 +277,18 @@ model Project {
   startDate     DateTime?
   endDate       DateTime?
   totalSessions Int              @default(1)
-  guestAuthors  String[]         @default([])
+  guestAuthors  Json?            // MySQL array alternative
   articleSlug   String?
   createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt @default(now())
+  updatedAt     DateTime         @default(now()) @updatedAt
 
-  members      ProjectRole[]
-  articles     ProjectArticle[]
-  partners     PartnerProject[]
-  sessions     ProjectSession[]
-  certificates Certificate[]
+  members       ProjectRole[]
+  articles      ProjectArticle[]
+  partners      PartnerProject[]
+  sessions      ProjectSession[]
+  certificates  Certificate[]
+  comments      ProjectComment[]
+  ratings       ProjectRating[]
 
   @@map("projects")
 }
@@ -300,12 +299,12 @@ model ProjectSession {
   project           Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   sessionNumber     Int
   title             String
-  description       String?
+  description       String?            @db.Text
   formStatus        SessionFormStatus  @default(CLOSED)
   expiresAt         DateTime?
   attendanceRecords AttendanceRecord[]
   createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
 
   @@unique([projectId, sessionNumber])
   @@map("project_sessions")
@@ -319,7 +318,7 @@ model Participant {
   uniqueCode        String             @unique
   attendanceRecords AttendanceRecord[]
   createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
 
   @@map("participants")
 }
@@ -330,7 +329,7 @@ model AttendanceRecord {
   participant   Participant    @relation(fields: [participantId], references: [id], onDelete: Cascade)
   sessionId     String
   session       ProjectSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  feedback      String?
+  feedback      String?        @db.Text
   createdAt     DateTime       @default(now())
 
   @@unique([participantId, sessionId])
@@ -363,7 +362,7 @@ model ProjectArticle {
 }
 
 // ==========================================
-// DYNAMIC HOMEPAGE & CMS MODELS
+// DYNAMIC CMS & SYSTEM SETTINGS
 // ==========================================
 
 model SiteSetting {
@@ -373,7 +372,7 @@ model SiteSetting {
   pageHeaders    Json?
   homeBlocks     Json?
   academicSpecs  Json?
-  updatedAt      DateTime @updatedAt @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
 
   @@map("site_settings")
 }
@@ -384,14 +383,14 @@ model JoinRequest {
   nameEn          String
   contactInfo     String
   department      String
-  education       String
-  experience      String
-  aboutPrometheus String
-  reasonToJoin    String
-  portfolioLink   String?
+  education       String   @db.Text
+  experience      String   @db.Text
+  aboutPrometheus String   @db.Text
+  reasonToJoin    String   @db.Text
+  portfolioLink   String?  @db.Text
   status          String   @default("PENDING")
   createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 
   @@map("join_requests")
 }
@@ -401,7 +400,59 @@ model Department {
   nameAr    String
   nameEn    String
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@map("departments")
+}
+
+// ==========================================
+// PUBLIC COMMENTS & RATINGS (NO AUTH REQUIRED)
+// ==========================================
+
+model ArticleComment {
+  id          String   @id @default(uuid())
+  articleId   String
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  authorName  String
+  authorEmail String?
+  content     String   @db.Text
+  isApproved  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("article_comments")
+}
+
+model ArticleRating {
+  id        String   @id @default(uuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  rating    Int      // 1 to 5 stars
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@map("article_ratings")
+}
+
+model ProjectComment {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  authorName  String
+  authorEmail String?
+  content     String   @db.Text
+  isApproved  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("project_comments")
+}
+
+model ProjectRating {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  rating    Int      // 1 to 5 stars
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@map("project_ratings")
 }

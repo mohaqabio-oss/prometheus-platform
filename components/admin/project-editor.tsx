@@ -73,6 +73,7 @@ export function ProjectEditor({ project, availableMembers, availableArticles, av
   const [type, setType] = useState<string>(project?.type || "PROJECT");
   const [totalSessions, setTotalSessions] = useState<number>(project?.totalSessions || 1);
   const [coverImageUrl, setCoverImageUrl] = useState(project?.coverImage || "");
+  const [coverImageFailed, setCoverImageFailed] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
   // Selections
@@ -168,7 +169,10 @@ export function ProjectEditor({ project, availableMembers, availableArticles, av
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (data.url) setCoverImageUrl(data.url);
+      if (data.url) {
+        setCoverImageUrl(data.url);
+        setCoverImageFailed(false);
+      }
     } catch (err) {
       console.error("Cover upload failed:", err);
     } finally {
@@ -560,13 +564,30 @@ export function ProjectEditor({ project, availableMembers, availableArticles, av
             {/* Cover Image Upload */}
             <div className="p-6 bg-[#0D0D0D] rounded-2xl border border-[#6B7280]/20 shadow-xl space-y-4">
               <h3 className="font-cairo font-bold text-white">صورة الغلاف</h3>
-              {coverImageUrl ? (
-                <div className="aspect-video rounded-xl overflow-hidden border border-[#6B7280]/30">
-                  <img src={coverImageUrl} alt="Cover" className="w-full h-full object-cover" />
+              {coverImageUrl && !coverImageFailed ? (
+                <div className="aspect-video rounded-xl overflow-hidden border border-[#6B7280]/30 relative group">
+                  <img
+                    src={coverImageUrl}
+                    alt="Cover"
+                    className="w-full h-full object-cover"
+                    onError={() => setCoverImageFailed(true)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCoverImageUrl("");
+                      setCoverImageFailed(false);
+                    }}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 hover:bg-red-600 text-white transition-colors opacity-0 group-hover:opacity-100"
+                    title="إزالة صورة الغلاف"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               ) : (
-                <div className="aspect-video rounded-xl bg-[#1A2B4A] border border-[#6B7280]/30 flex items-center justify-center text-[#6B7280] text-xs font-fira">
-                  لم تُختر صورة
+                <div className="aspect-video rounded-xl bg-[#1A2B4A] border border-[#6B7280]/30 flex flex-col items-center justify-center text-[#6B7280] text-xs font-sans p-4 text-center">
+                  <FolderGit2 className="w-8 h-8 text-[#6B7280]/40 mb-2" />
+                  <span>{coverImageFailed ? "تعذر تحميل صورة الغلاف السابقة (يمكنك رفع صورة جديدة)" : "لم يتم اختيار صورة غلاف"}</span>
                 </div>
               )}
               <label className="cursor-pointer w-full py-3 rounded-xl bg-[#1A2B4A] border border-[#6B7280]/30 text-white hover:border-[#E84A0C] transition-all flex items-center justify-center gap-2 text-xs font-semibold">

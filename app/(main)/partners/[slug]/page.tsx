@@ -8,6 +8,7 @@ import {
   Calendar, Users, ExternalLink,
 } from "lucide-react";
 import { getArticlePublicUrl } from "@/lib/routes";
+import { SafeImage } from "@/components/ui/safe-image";
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -164,8 +165,8 @@ export default async function PartnerProfilePage({ params }: Props) {
                       )}
                     </div>
                     {article.coverImage && (
-                      <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0">
-                        <img src={article.coverImage} alt="" className="w-full h-full object-cover" />
+                      <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-[#1E293B]">
+                        <SafeImage src={article.coverImage} alt="" fallbackType="article" className="w-full h-full object-cover" />
                       </div>
                     )}
                   </div>
@@ -196,8 +197,8 @@ export default async function PartnerProfilePage({ params }: Props) {
                 <Link key={project.id} href={`/projects/${project.slug}`}
                   className="group archival-card rounded-xl overflow-hidden hover:shadow-lg transition-all duration-200">
                   {project.coverImage && (
-                    <div className="h-32 overflow-hidden">
-                      <img src={project.coverImage} alt={project.title}
+                    <div className="h-32 overflow-hidden bg-[#1E293B]">
+                      <SafeImage src={project.coverImage} alt={project.title} fallbackType="project"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   )}

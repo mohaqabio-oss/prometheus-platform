@@ -79,6 +79,18 @@ export async function getPartnersForSelectAction(): Promise<{ id: string; name: 
   }
 }
 
+export async function getCategoriesForSelectAction(): Promise<{ id: string; name: string; slug: string }[]> {
+  try {
+    const categories = await prisma.category.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, slug: true },
+    });
+    return categories || [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getPublicArticlesAction(type?: ArticleType): Promise<LocalArticleRecord[]> {
   try {
     const dbArticles = await prisma.article.findMany({
@@ -88,6 +100,8 @@ export async function getPublicArticlesAction(type?: ArticleType): Promise<Local
       },
       include: {
         author: true,
+        category: true,
+        authors: true,
         memberRoles: { include: { member: true } },
         partners: { include: { partner: true } },
       },
@@ -95,14 +109,28 @@ export async function getPublicArticlesAction(type?: ArticleType): Promise<Local
     });
 
     return dbArticles.map((a) => {
-      const authorsList: ArticleAuthor[] = a.memberRoles.map((mr) => ({
-        id: mr.member.id,
-        name: mr.member.fullName,
-        avatarUrl: mr.member.avatarUrl || mr.member.profileImage || undefined,
-        title: mr.roleName || "مؤلف مشارك",
-        department: mr.member.departmentName || "عام",
-        roleName: mr.roleName,
-      }));
+      const authorsList: ArticleAuthor[] = (a.memberRoles || [])
+        .filter((mr) => mr && mr.member)
+        .map((mr) => ({
+          id: mr.member.id,
+          name: mr.member.fullName || "",
+          avatarUrl: mr.member.avatarUrl || mr.member.profileImage || undefined,
+          title: mr.roleName || mr.member.title || "مؤلف مشارك",
+          department: mr.member.departmentName || "عام",
+          roleName: mr.roleName,
+        }));
+
+      if (authorsList.length === 0 && Array.isArray((a as any).authors) && (a as any).authors.length > 0) {
+        (a as any).authors.forEach((au: any) => {
+          if (au && au.name) {
+            authorsList.push({
+              id: au.id,
+              name: au.name,
+              title: au.role || "مؤلف مشارك",
+            });
+          }
+        });
+      }
 
       return {
         id: a.id,
@@ -111,20 +139,22 @@ export async function getPublicArticlesAction(type?: ArticleType): Promise<Local
         excerpt: a.excerpt || "",
         content: a.content,
         coverImage: a.coverImage || undefined,
-        sources: a.sources || [],
-        guestAuthors: a.guestAuthors || [],
-        categoryName: "عام",
+        sources: Array.isArray(a.sources) ? (a.sources as string[]) : [],
+        guestAuthors: Array.isArray(a.guestAuthors) ? (a.guestAuthors as string[]) : [],
+        categoryName: a.category?.name || "عام",
         status: a.status,
         type: a.type || ArticleType.BLOG,
-        authorId: a.author?.id || "unknown",
+        authorId: a.author?.id || a.authorId || "unknown",
         authorName: authorsList.map((au) => au.name).join("، ") || a.author?.fullName || "محرر بروميثيوس",
         authors: authorsList,
-        partners: a.partners.map((p) => ({
-          id: p.partner.id,
-          name: p.partner.name,
-          logoUrl: p.partner.logoUrl,
-          roleName: p.roleName || "شريك إعلامي",
-        })),
+        partners: (a.partners || [])
+          .filter((p) => p && (p.partner || p.partnerId))
+          .map((p) => ({
+            id: p.partner?.id || p.partnerId,
+            name: p.partner?.name || "شريك",
+            logoUrl: p.partner?.logoUrl || "",
+            roleName: p.roleName || "شريك إعلامي",
+          })),
         publishedAt: a.publishedAt?.toISOString(),
         createdAt: a.createdAt.toISOString(),
       };
@@ -215,6 +245,35 @@ export async function createArticleDraftAction(prevState: any, formData: FormDat
     .replace(/(^-|-$)+/g, "") + "-" + Date.now().toString().slice(-4);
 
   try {
+    // Ensure author exists in User table to avoid nested connect foreign key failures
+    let authorId = session.userId;
+    const authorExists = await prisma.user.findUnique({
+      where: { id: authorId },
+      select: { id: true },
+    });
+
+    if (!authorExists) {
+      const userByEmail = await prisma.user.findUnique({
+        where: { email: session.email },
+        select: { id: true },
+      });
+      if (userByEmail) {
+        authorId = userByEmail.id;
+      } else {
+        const newUser = await prisma.user.upsert({
+          where: { email: session.email },
+          create: {
+            id: session.userId,
+            email: session.email,
+            fullName: session.fullName,
+            role: (session.roles[0] as RoleType) || RoleType.ADMIN,
+          },
+          update: {},
+        });
+        authorId = newUser.id;
+      }
+    }
+
     await prisma.article.create({
       data: {
         title,
@@ -226,7 +285,7 @@ export async function createArticleDraftAction(prevState: any, formData: FormDat
         guestAuthors,
         status: "DRAFT",
         type,
-        author: { connect: { id: session.userId } },
+        author: { connect: { id: authorId } },
         ...(partnerRoles.length > 0
           ? { partners: { create: partnerRoles.map((p) => ({ partnerId: p.partnerId, roleName: p.roleName || "شريك إعلامي" })) } }
           : {}),
@@ -331,6 +390,8 @@ export async function getAdminArticlesList(): Promise<LocalArticleRecord[]> {
     const dbArticles = await prisma.article.findMany({
       include: {
         author: true,
+        category: true,
+        authors: true,
         memberRoles: { include: { member: true } },
         partners: { include: { partner: true } },
       },
@@ -338,14 +399,28 @@ export async function getAdminArticlesList(): Promise<LocalArticleRecord[]> {
     });
 
     return dbArticles.map((a) => {
-      const authorsList: ArticleAuthor[] = a.memberRoles.map((mr) => ({
-        id: mr.member.id,
-        name: mr.member.fullName,
-        avatarUrl: mr.member.avatarUrl || mr.member.profileImage || undefined,
-        title: mr.roleName || "مؤلف مشارك",
-        department: mr.member.departmentName || "عام",
-        roleName: mr.roleName,
-      }));
+      const authorsList: ArticleAuthor[] = (a.memberRoles || [])
+        .filter((mr) => mr && mr.member)
+        .map((mr) => ({
+          id: mr.member.id,
+          name: mr.member.fullName || "",
+          avatarUrl: mr.member.avatarUrl || mr.member.profileImage || undefined,
+          title: mr.roleName || mr.member.title || "مؤلف مشارك",
+          department: mr.member.departmentName || "عام",
+          roleName: mr.roleName,
+        }));
+
+      if (authorsList.length === 0 && Array.isArray((a as any).authors) && (a as any).authors.length > 0) {
+        (a as any).authors.forEach((au: any) => {
+          if (au && au.name) {
+            authorsList.push({
+              id: au.id,
+              name: au.name,
+              title: au.role || "مؤلف مشارك",
+            });
+          }
+        });
+      }
 
       return {
         id: a.id,
@@ -354,20 +429,22 @@ export async function getAdminArticlesList(): Promise<LocalArticleRecord[]> {
         excerpt: a.excerpt || "",
         content: a.content,
         coverImage: a.coverImage || undefined,
-        sources: a.sources || [],
-        guestAuthors: a.guestAuthors || [],
-        categoryName: "عام",
+        sources: Array.isArray(a.sources) ? (a.sources as string[]) : [],
+        guestAuthors: Array.isArray(a.guestAuthors) ? (a.guestAuthors as string[]) : [],
+        categoryName: a.category?.name || "عام",
         status: a.status,
         type: a.type || ArticleType.BLOG,
-        authorId: a.author?.id || "unknown",
+        authorId: a.author?.id || a.authorId || "unknown",
         authorName: authorsList.map((au) => au.name).join("، ") || a.author?.fullName || "محرر بروميثيوس",
         authors: authorsList,
-        partners: a.partners.map((p) => ({
-          id: p.partner.id,
-          name: p.partner.name,
-          logoUrl: p.partner.logoUrl,
-          roleName: p.roleName || "شريك إعلامي",
-        })),
+        partners: (a.partners || [])
+          .filter((p) => p && (p.partner || p.partnerId))
+          .map((p) => ({
+            id: p.partner?.id || p.partnerId,
+            name: p.partner?.name || "شريك",
+            logoUrl: p.partner?.logoUrl || "",
+            roleName: p.roleName || "شريك إعلامي",
+          })),
         publishedAt: a.publishedAt?.toISOString(),
         createdAt: a.createdAt.toISOString(),
       };

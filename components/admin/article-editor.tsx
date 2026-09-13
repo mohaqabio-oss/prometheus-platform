@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useActionState } from "react";
-import { useEditor, EditorContent, Node, mergeAttributes } from "@tiptap/react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import { Node, mergeAttributes } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
@@ -118,8 +119,10 @@ const CALLOUT_TYPES = [
 ];
 
 export function ArticleEditor({ article, availableMembers = [], availablePartners = [], saveAction }: ArticleEditorProps) {
+  const [isMounted, setIsMounted] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [coverImageUrl, setCoverImageUrl] = useState<string>(article?.coverImage || "");
+  const [coverImageFailed, setCoverImageFailed] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingInlineImg, setUploadingInlineImg] = useState(false);
   const [editorContent, setEditorContent] = useState<string>(article?.content || "");
@@ -149,6 +152,10 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
     }
     return [];
   });
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     if (membersList.length === 0) {
@@ -208,10 +215,13 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
   const updateGuestAuthor = (i: number, val: string) => setGuestAuthors((prev) => prev.map((g, idx) => (idx === i ? val : g)));
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3, 4] } }),
       TipTapImage.configure({ inline: true, allowBase64: true }),
-      ImageResize.configure({ inline: true, allowBase64: true }),
+      ...(typeof window !== "undefined"
+        ? [ImageResize.configure({ inline: true, allowBase64: true })]
+        : []),
       Underline,
       TextStyle,
       Color,
@@ -254,7 +264,10 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (data.url) setCoverImageUrl(data.url);
+      if (data.url) {
+        setCoverImageUrl(data.url);
+        setCoverImageFailed(false);
+      }
     } catch (err: any) {
       setUploadError(err.message || "فشل رفع صورة الغلاف");
     } finally { setUploadingCover(false); e.target.value = ""; }
@@ -446,7 +459,16 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
 
             <div className="p-4 sm:p-8 bg-[#121A2B]/80 flex justify-center overflow-x-auto min-h-[700px] rounded-b-2xl">
               <div className="w-full max-w-4xl bg-[#0D0D0D] border border-[#6B7280]/30 rounded-2xl p-8 sm:p-12 shadow-2xl min-h-[650px] text-white font-sans text-base sm:text-lg leading-relaxed focus:outline-none prose prose-invert max-w-none">
-                <EditorContent editor={editor} />
+                {isMounted && editor ? (
+                  <EditorContent editor={editor} />
+                ) : (
+                  <div className="py-12 space-y-4 animate-pulse">
+                    <div className="h-6 bg-[#1A2B4A]/50 rounded w-1/3"></div>
+                    <div className="h-4 bg-[#1A2B4A]/30 rounded w-full"></div>
+                    <div className="h-4 bg-[#1A2B4A]/30 rounded w-5/6"></div>
+                    <div className="h-4 bg-[#1A2B4A]/30 rounded w-4/6"></div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -511,7 +533,7 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
                           <label className="text-[10px] text-[#6B7280] block mb-1">صفة / دور المؤلف (Role)</label>
                           <input
                             type="text"
-                            value={ar.roleName}
+                            value={ar?.roleName || ""}
                             onChange={(e) => updateAuthorRoleName(member.id, e.target.value)}
                             placeholder="مثال: مؤلف رئيسي، باحث، مراجع..."
                             className="w-full h-8 px-2 bg-[#0D0D0D] border border-[#6B7280]/30 rounded-lg text-xs text-white focus:outline-none focus:border-[#E84A0C]"
@@ -576,7 +598,7 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
                         <span className="text-xs font-bold text-[#D49B4B]">{partner?.name || "شريك"}</span>
                         <input
                           type="text"
-                          value={pr.roleName}
+                          value={pr?.roleName || ""}
                           onChange={(e) => updatePartnerRoleName(pr.partnerId, e.target.value)}
                           placeholder="مثال: شريك إعلامي، راعي أكاديمي..."
                           className="w-full h-8 px-2 bg-[#0D0D0D] border border-[#6B7280]/30 rounded-lg text-xs text-white focus:outline-none"
@@ -591,13 +613,30 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
             {/* Cover Image Upload */}
             <div className="p-6 bg-[#0D0D0D] border border-[#6B7280]/20 rounded-2xl space-y-4 shadow-xl">
               <h3 className="font-cairo font-bold text-white text-base">صورة الغلاف</h3>
-              {coverImageUrl ? (
-                <div className="aspect-video rounded-xl overflow-hidden border border-[#6B7280]/30">
-                  <img src={coverImageUrl} alt="Cover" className="w-full h-full object-cover" />
+              {coverImageUrl && !coverImageFailed ? (
+                <div className="aspect-video rounded-xl overflow-hidden border border-[#6B7280]/30 relative group">
+                  <img
+                    src={coverImageUrl}
+                    alt="Cover"
+                    className="w-full h-full object-cover"
+                    onError={() => setCoverImageFailed(true)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCoverImageUrl("");
+                      setCoverImageFailed(false);
+                    }}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 hover:bg-red-600 text-white transition-colors opacity-0 group-hover:opacity-100"
+                    title="إزالة صورة الغلاف"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               ) : (
-                <div className="aspect-video rounded-xl bg-[#1A2B4A] border border-[#6B7280]/30 flex items-center justify-center text-[#6B7280] font-fira text-xs">
-                  لم يتم اختيار صورة غلاف
+                <div className="aspect-video rounded-xl bg-[#1A2B4A] border border-[#6B7280]/30 flex flex-col items-center justify-center text-[#6B7280] font-sans text-xs p-4 text-center">
+                  <ImageIcon className="w-8 h-8 text-[#6B7280]/40 mb-2" />
+                  <span>{coverImageFailed ? "تعذر تحميل صورة الغلاف السابقة (يمكنك رفع صورة جديدة)" : "لم يتم اختيار صورة غلاف"}</span>
                 </div>
               )}
               <label className="cursor-pointer w-full py-3 rounded-xl bg-[#1A2B4A] border border-[#6B7280]/30 text-white hover:border-[#E84A0C] transition-all flex items-center justify-center gap-2 text-xs font-semibold">
