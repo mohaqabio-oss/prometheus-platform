@@ -3,6 +3,9 @@ import path from "path";
 import fs from "fs";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 export async function POST(req: Request) {
   try {
@@ -13,6 +16,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "لم يتم تقديم أي ملف صالح للرفع" },
         { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: `حجم الملف كبير جداً (${(file.size / (1024 * 1024)).toFixed(1)} ميجابايت). الحد الأقصى المسموح به هو 50 ميجابايت.` },
+        { status: 413 }
       );
     }
 

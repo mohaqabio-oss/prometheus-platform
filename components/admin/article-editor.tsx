@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useActionState } from "react";
+import React, { useState, useEffect, useRef, useActionState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import { Node, mergeAttributes } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
@@ -118,6 +118,52 @@ const CALLOUT_TYPES = [
   { value: "danger", label: "خطر", icon: AlertCircle },
 ];
 
+async function replaceBase64ImagesWithUploadedUrls(html: string): Promise<string> {
+  if (!html || !html.includes("data:image/")) return html;
+
+  const base64Regex = /src=["'](data:image\/([a-zA-Z0-9+.-]+);base64,([^"']+))["']/g;
+  let match;
+  const matches: { dataUri: string; mimeType: string; base64Data: string }[] = [];
+
+  while ((match = base64Regex.exec(html)) !== null) {
+    matches.push({
+      dataUri: match[1],
+      mimeType: match[2],
+      base64Data: match[3],
+    });
+  }
+
+  if (matches.length === 0) return html;
+
+  let processedHtml = html;
+
+  for (const item of matches) {
+    try {
+      const byteCharacters = atob(item.base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const ext = item.mimeType === "jpeg" ? "jpg" : item.mimeType;
+      const file = new File([byteArray], `inline-${Date.now()}.${ext}`, { type: `image/${item.mimeType}` });
+
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+
+      if (data.url) {
+        processedHtml = processedHtml.replaceAll(item.dataUri, data.url);
+      }
+    } catch (e) {
+      console.error("Failed to convert/upload inline base64 image:", e);
+    }
+  }
+
+  return processedHtml;
+}
+
 export function ArticleEditor({ article, availableMembers = [], availablePartners = [], saveAction }: ArticleEditorProps) {
   const [isMounted, setIsMounted] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -125,6 +171,7 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
   const [coverImageFailed, setCoverImageFailed] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingInlineImg, setUploadingInlineImg] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [editorContent, setEditorContent] = useState<string>(article?.content || "");
   const [textColor, setTextColor] = useState("#FFFFFF");
   const [highlightColor, setHighlightColor] = useState("#E84A0C");
@@ -152,6 +199,31 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
     }
     return [];
   });
+
+  const uploadFileAndInsertRef = useRef<(file: File) => Promise<void>>(() => Promise.resolve());
+
+  const uploadFileAndInsert = async (file: File) => {
+    if (!editor) return;
+    setUploadingInlineImg(true);
+    setUploadError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (data.url) {
+        editor.chain().focus().setImage({ src: data.url }).run();
+      } else {
+        throw new Error(data.error || "فشل رفع الصورة");
+      }
+    } catch (err: any) {
+      setUploadError(err.message || "فشل رفع الصورة");
+    } finally {
+      setUploadingInlineImg(false);
+    }
+  };
+
+  uploadFileAndInsertRef.current = uploadFileAndInsert;
 
   useEffect(() => {
     setIsMounted(true);
@@ -231,6 +303,35 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       CalloutNode as any,
     ] as any[],
+    editorProps: {
+      handleDrop: (view, event, slice, moved) => {
+        if (!moved && event.dataTransfer?.files?.length) {
+          const file = event.dataTransfer.files[0];
+          if (file && file.type.startsWith("image/")) {
+            event.preventDefault();
+            uploadFileAndInsertRef.current(file);
+            return true;
+          }
+        }
+        return false;
+      },
+      handlePaste: (view, event, slice) => {
+        const items = event.clipboardData?.items;
+        if (items) {
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type.startsWith("image/")) {
+              const file = items[i].getAsFile();
+              if (file) {
+                event.preventDefault();
+                uploadFileAndInsertRef.current(file);
+                return true;
+              }
+            }
+          }
+        }
+        return false;
+      },
+    },
     content: article?.content || "<p>اكتب هنا نص المقالة أو البحث الأكاديمي التخصصي...</p>",
     onUpdate: ({ editor }) => {
       setEditorContent(editor.getHTML());
@@ -238,8 +339,28 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
   });
 
   const [state, formAction, isPending] = useActionState(async (prevState: any, formData: FormData) => {
-    formData.set("content", editorContent || editor?.getHTML() || "");
-    if (coverImageUrl) formData.set("coverImage", coverImageUrl);
+    let rawContent = editorContent || editor?.getHTML() || "";
+    // Ensure all base64 images in content are uploaded to /api/upload
+    rawContent = await replaceBase64ImagesWithUploadedUrls(rawContent);
+    formData.set("content", rawContent);
+
+    let finalCover = coverImageUrl;
+    if (finalCover && finalCover.startsWith("data:image/")) {
+      try {
+        const res = await fetch(finalCover);
+        const blob = await res.blob();
+        const file = new File([blob], `cover-${Date.now()}.png`, { type: blob.type || "image/png" });
+        const fd = new FormData();
+        fd.append("file", file);
+        const upRes = await fetch("/api/upload", { method: "POST", body: fd });
+        const upData = await upRes.json();
+        if (upData.url) finalCover = upData.url;
+      } catch (e) {
+        console.error("Failed to upload base64 cover image", e);
+      }
+    }
+    if (finalCover) formData.set("coverImage", finalCover);
+
     formData.set("type", articleType);
     formData.set("authorRoles", JSON.stringify(authorRoles));
     formData.set("authorIds", JSON.stringify(authorRoles.map((ar) => ar.memberId)));
@@ -251,8 +372,6 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
     formData.set("guestAuthors", JSON.stringify(cleanGuestAuthors));
     return await saveAction(prevState, formData);
   }, null);
-
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -267,6 +386,8 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
       if (data.url) {
         setCoverImageUrl(data.url);
         setCoverImageFailed(false);
+      } else {
+        throw new Error(data.error || "فشل رفع صورة الغلاف");
       }
     } catch (err: any) {
       setUploadError(err.message || "فشل رفع صورة الغلاف");
@@ -275,17 +396,10 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
 
   const handleInlineImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !editor) return;
-    setUploadingInlineImg(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (data.url) editor.chain().focus().setImage({ src: data.url }).run();
-    } catch (err: any) {
-      setUploadError(err.message || "فشل رفع الصورة");
-    } finally { setUploadingInlineImg(false); e.target.value = ""; }
+    if (file) {
+      await uploadFileAndInsert(file);
+    }
+    e.target.value = "";
   };
 
   const insertCallout = (type: string) => {
