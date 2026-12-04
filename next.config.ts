@@ -104,9 +104,20 @@ const withPWA = withPWAInit({
   },
 });
 
-const SUPABASE_HOSTNAME = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : "lzqpkpsofoqpvxcngauf.supabase.co";
+function safeParseUrl(value?: string): URL | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    return new URL(trimmed);
+  } catch {
+    return null;
+  }
+}
+
+const SUPABASE_HOSTNAME =
+  safeParseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)?.hostname ||
+  "lzqpkpsofoqpvxcngauf.supabase.co";
 
 const nextConfig: NextConfig = {
   compress: true,
