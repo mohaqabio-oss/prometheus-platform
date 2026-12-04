@@ -180,7 +180,7 @@ export function DashboardSidebar({ userRoles }: DashboardSidebarProps) {
       {/* Top Brand Block */}
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2 pt-2">
-          <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+          <Link href="/admin/dashboard" prefetch={false} className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#1A2B4A] border border-[#6B7280]/20 flex items-center justify-center p-1">
               <Image
                 src="/logo-dark.PNG"
@@ -229,6 +229,7 @@ export function DashboardSidebar({ userRoles }: DashboardSidebarProps) {
                       <Link
                         key={item.href}
                         href={item.href}
+                        prefetch={false}
                         onClick={() => setMobileOpen(false)}
                         className={cn(
                           "flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150",
@@ -255,6 +256,7 @@ export function DashboardSidebar({ userRoles }: DashboardSidebarProps) {
       <div className="pt-4 border-t border-[#6B7280]/20 space-y-2">
         <Link
           href="/"
+          prefetch={false}
           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-[#6B7280] hover:text-white hover:bg-[#1A2B4A]/40 transition-colors"
         >
           <ArrowRight className="w-3.5 h-3.5 text-[#E84A0C]" />

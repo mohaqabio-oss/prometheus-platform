@@ -36,7 +36,7 @@ export default async function UnifiedVerificationPage({ params }: VerifyPageProp
         
         {/* Top Header */}
         <div className="text-center space-y-3">
-          <Link href="/" className="inline-flex items-center gap-2 mb-2">
+          <Link href="/" prefetch={false} className="inline-flex items-center gap-2 mb-2">
             <span className="w-2.5 h-2.5 bg-[#E84A0C] rounded-sm rotate-45" />
             <span className="font-display font-bold text-lg text-white tracking-wider">
               فريق بروميثيوس التطوعي
@@ -116,6 +116,7 @@ export default async function UnifiedVerificationPage({ params }: VerifyPageProp
                           </Badge>
                           <Link
                             href={`/projects/${act.activitySlug}`}
+                            prefetch={false}
                             className="font-display font-bold text-white text-base hover:text-[#E84A0C] transition-colors"
                           >
                             {act.activityTitle}
@@ -296,6 +297,7 @@ export default async function UnifiedVerificationPage({ params }: VerifyPageProp
             <div className="pt-4 flex justify-center">
               <Link
                 href="/"
+                prefetch={false}
                 className="inline-flex items-center justify-center gap-2 text-xs border border-white/10 text-stone-300 hover:text-white hover:border-white/30 rounded-xl h-8 px-3 transition-all duration-300 font-medium cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" />
@@ -307,7 +309,7 @@ export default async function UnifiedVerificationPage({ params }: VerifyPageProp
 
         {/* Back Link */}
         <div className="text-center">
-          <Link href="/" className="text-xs font-mono text-stone-500 hover:text-white transition-colors">
+          <Link href="/" prefetch={false} className="text-xs font-mono text-stone-500 hover:text-white transition-colors">
             ← العودة إلى الصفحة الرئيسية لموقع بروميثيوس
           </Link>
         </div>

@@ -191,6 +191,7 @@ export function AnalyticsClientPage({ analytics, userRole }: AnalyticsClientPage
                           </span>
                           <Link
                             href={getArticlePublicUrl(article.slug, article.type)}
+                            prefetch={false}
                             target="_blank"
                             className="font-bold text-white group-hover:text-[#E84A0C] transition-colors flex items-center gap-1.5"
                           >

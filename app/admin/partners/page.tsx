@@ -31,7 +31,7 @@ export default async function AdminPartnersPage() {
             إدارة الشركاء المؤسسيين وربطهم بالمقالات والمشاريع البحثية.
           </p>
         </div>
-        <Link href="/admin/partners/new">
+        <Link href="/admin/partners/new" prefetch={false}>
           <Button className="gap-2 bg-[#D49B4B] hover:bg-[#c08a3a] text-[#0A0F1D] rounded-xl font-bold">
             <Plus className="w-4 h-4" />
             شريك جديد
@@ -45,7 +45,7 @@ export default async function AdminPartnersPage() {
           <Building2 className="w-12 h-12 text-[#6B7280]/40 mx-auto mb-4" />
           <p className="text-[#94A3B8] font-cairo text-lg font-bold">لا يوجد شركاء مضافون بعد</p>
           <p className="text-sm text-[#6B7280] mt-2 font-sans">أضف أول شريك مؤسسي لشبكة بروميثيوس.</p>
-          <Link href="/admin/partners/new">
+          <Link href="/admin/partners/new" prefetch={false}>
             <Button className="mt-6 gap-2 bg-[#D49B4B] hover:bg-[#c08a3a] text-[#0A0F1D] rounded-xl font-bold">
               <Plus className="w-4 h-4" /> إضافة شريك
             </Button>
@@ -98,13 +98,13 @@ export default async function AdminPartnersPage() {
 
                 {/* Actions */}
                 <div className="flex gap-2 pt-2 border-t border-[#1E293B]">
-                  <Link href={`/admin/partners/${partner.id}/edit`} className="flex-1">
+                  <Link href={`/admin/partners/${partner.id}/edit`} prefetch={false} className="flex-1">
                     <Button variant="ghost" size="sm"
                       className="w-full gap-1.5 text-xs text-[#6B7280] hover:text-white hover:bg-[#1E293B]">
                       <Edit3 className="w-3.5 h-3.5 text-[#D49B4B]" /> تعديل
                     </Button>
                   </Link>
-                  <Link href={`/partners/${partner.slug}`} target="_blank">
+                  <Link href={`/partners/${partner.slug}`} prefetch={false} target="_blank">
                     <Button variant="ghost" size="sm"
                       className="gap-1.5 text-xs text-[#6B7280] hover:text-[#D49B4B]">
                       <ExternalLink className="w-3.5 h-3.5" />

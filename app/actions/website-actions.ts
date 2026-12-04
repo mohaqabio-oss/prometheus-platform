@@ -415,6 +415,7 @@ export async function getPublicWebsiteData() {
     id: string;
     title: string;
     slug: string;
+    type: string;
     excerpt: string;
     category: string;
     publishedAt: string;
@@ -422,31 +423,98 @@ export async function getPublicWebsiteData() {
     author: { name: string };
   }> = [];
 
+  let activeProjects: any[] = [];
+  let teamHighlights: any[] = [];
+
   try {
-    const articles = await prisma.article.findMany({
-      where: { status: "PUBLISHED", type: "BLOG" },
-      take: 3,
-      orderBy: { createdAt: "desc" },
+    const [articles, projects, members] = await Promise.all([
+      prisma.article.findMany({
+        where: { status: "PUBLISHED" },
+        take: 3,
+        orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+        include: {
+          category: true,
+          author: true,
+          memberRoles: { include: { member: true } },
+          authors: true,
+        },
+      }),
+      prisma.project.findMany({
+        take: 3,
+        orderBy: { createdAt: "desc" },
+        include: {
+          _count: { select: { members: true, articles: true } },
+        },
+      }),
+      prisma.member.findMany({
+        where: { status: "ACTIVE" },
+        take: 4,
+        orderBy: [{ volunteerHours: "desc" }, { joinDate: "asc" }],
+        select: {
+          id: true,
+          fullName: true,
+          title: true,
+          departmentName: true,
+          avatarUrl: true,
+          profileImage: true,
+          volunteerHours: true,
+        },
+      }),
+    ]);
+
+    featuredArticles = articles.map((art) => {
+      let authorName = "محرر بروميثيوس";
+      if (art.memberRoles && art.memberRoles.length > 0) {
+        authorName = art.memberRoles.map((mr: any) => mr.member?.fullName).filter(Boolean).join("، ") || "أعضاء الفريق";
+      } else if (art.authors && art.authors.length > 0) {
+        authorName = art.authors.map((au: any) => au.name).join("، ");
+      } else if (art.author?.fullName) {
+        authorName = art.author.fullName;
+      }
+
+      return {
+        id: art.id,
+        title: art.title,
+        slug: art.slug,
+        type: art.type,
+        excerpt: art.excerpt || "",
+        category: art.category?.name || (art.type === "ACADEMIC" ? "ورقة بحثية" : "تدوينة تقنية"),
+        publishedAt: (art.publishedAt || art.createdAt).toISOString().split("T")[0],
+        readTime: "5 دقائق",
+        author: {
+          name: authorName,
+        },
+      };
     });
 
-    featuredArticles = articles.map((art) => ({
-      id: art.id,
-      title: art.title,
-      slug: art.slug,
-      excerpt: art.excerpt || "",
-      category: "بحوث وتقنيات",
-      publishedAt: art.createdAt.toISOString().split("T")[0],
-      readTime: "5 دقائق",
-      author: {
-        name: "محرر بروميثيوس",
-      },
+    activeProjects = projects.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      description: p.description || "",
+      status: p.status,
+      membersCount: p._count?.members || 0,
+      articlesCount: p._count?.articles || 0,
     }));
-  } catch (e) {}
+
+    teamHighlights = members.map((m) => ({
+      id: m.id,
+      fullName: m.fullName,
+      title: m.title || "عضو فاعل",
+      departmentName: m.departmentName || "فريق بروميثيوس",
+      avatarUrl: m.avatarUrl || m.profileImage,
+      volunteerHours: m.volunteerHours,
+    }));
+  } catch (e) {
+    console.error("Error fetching homepage dynamic data:", e);
+  }
 
   return {
     settings,
     dynamicStats,
     featuredArticles,
+    activeProjects,
+    teamHighlights,
     partners,
   };
 }

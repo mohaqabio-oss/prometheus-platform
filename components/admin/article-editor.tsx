@@ -13,6 +13,8 @@ import TextAlign from "@tiptap/extension-text-align";
 import TipTapImage from "@tiptap/extension-image";
 import ImageResize from "tiptap-extension-resize-image";
 import { FontSize } from "@/lib/tiptap/font-size";
+import { InlineMath, BlockMath, type MathEditPayload } from "@/lib/tiptap/math-extension";
+import { MathEditorModal } from "@/components/admin/math-editor-modal";
 import { Button } from "@/components/ui/button";
 import { getMembersForSelectAction, getPartnersForSelectAction, ArticleAuthor } from "@/app/actions/article-actions";
 import { PartnerMultiSelect } from "@/components/admin/partner-multi-select";
@@ -25,7 +27,7 @@ import {
   List, ListOrdered, Quote, ImageIcon, Save, AlertCircle,
   Loader2, Upload, Maximize2, Minimize2, Palette, Highlighter,
   Type, Users, Check, FileText, BookOpen, Info, AlertTriangle,
-  Lightbulb, Plus, Trash2, BookMarked, Building2, UserPlus, Eye,
+  Lightbulb, Plus, Trash2, BookMarked, Building2, UserPlus, Eye, Sigma,
 } from "lucide-react";
 
 const CalloutNode = Node.create({
@@ -178,6 +180,27 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
   const [articleType, setArticleType] = useState<"BLOG" | "ACADEMIC">(
     (article?.type as "BLOG" | "ACADEMIC") || "BLOG"
   );
+  const [mathModal, setMathModal] = useState<{
+    isOpen: boolean;
+    pos: number | null;
+    latex: string;
+    displayMode: boolean;
+  }>({
+    isOpen: false,
+    pos: null,
+    latex: "",
+    displayMode: false,
+  });
+
+  const openMathEditRef = useRef<(payload: MathEditPayload) => void>(() => {});
+  openMathEditRef.current = (payload: MathEditPayload) => {
+    setMathModal({
+      isOpen: true,
+      pos: payload.pos,
+      latex: payload.latex,
+      displayMode: payload.displayMode,
+    });
+  };
 
   const [sources, setSources] = useState<string[]>(article?.sources || [""]);
   const [guestAuthors, setGuestAuthors] = useState<string[]>(
@@ -302,6 +325,12 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
       FontSize,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       CalloutNode as any,
+      InlineMath.configure({
+        onEdit: (payload) => openMathEditRef.current(payload),
+      }),
+      BlockMath.configure({
+        onEdit: (payload) => openMathEditRef.current(payload),
+      }),
     ] as any[],
     editorProps: {
       handleDrop: (view, event, slice, moved) => {
@@ -410,6 +439,72 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
     }).run();
   };
 
+  const openNewMathModal = () => {
+    setMathModal({
+      isOpen: true,
+      pos: null,
+      latex: "",
+      displayMode: false,
+    });
+  };
+
+  const handleSaveMath = (latex: string, displayMode: boolean) => {
+    if (!editor) return;
+    const targetType = displayMode ? "blockMath" : "inlineMath";
+    const { pos } = mathModal;
+
+    if (pos !== null) {
+      const existingNode = editor.state.doc.nodeAt(pos);
+      if (existingNode && (existingNode.type.name === "inlineMath" || existingNode.type.name === "blockMath")) {
+        if (existingNode.type.name === targetType) {
+          editor
+            .chain()
+            .focus()
+            .command(({ tr }) => {
+              tr.setNodeMarkup(pos, undefined, { latex });
+              return true;
+            })
+            .run();
+        } else {
+          editor
+            .chain()
+            .focus()
+            .insertContentAt(
+              { from: pos, to: pos + existingNode.nodeSize },
+              { type: targetType, attrs: { latex } }
+            )
+            .run();
+        }
+        setMathModal((prev) => ({ ...prev, isOpen: false }));
+        return;
+      }
+    }
+
+    editor
+      .chain()
+      .focus()
+      .insertContent({ type: targetType, attrs: { latex } })
+      .run();
+    setMathModal((prev) => ({ ...prev, isOpen: false }));
+  };
+
+  const handleDeleteMath = () => {
+    if (!editor || mathModal.pos === null) return;
+    const pos = mathModal.pos;
+    const existingNode = editor.state.doc.nodeAt(pos);
+    if (existingNode) {
+      editor
+        .chain()
+        .focus()
+        .command(({ tr }) => {
+          tr.delete(pos, pos + existingNode.nodeSize);
+          return true;
+        })
+        .run();
+    }
+    setMathModal((prev) => ({ ...prev, isOpen: false }));
+  };
+
   return (
     <form action={formAction} className={`transition-all duration-300 text-white font-sans ${focusMode ? "fixed inset-0 z-50 bg-[#1A2B4A] p-4 sm:p-8 overflow-y-auto" : "max-w-7xl mx-auto space-y-6"}`}>
       {article?.id && <input type="hidden" name="id" value={article.id} />}
@@ -435,7 +530,7 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
           </Button>
 
           {article?.slug && (
-            <Link href={getArticlePublicUrl(article.slug, articleType || article.type)} target="_blank">
+            <Link href={getArticlePublicUrl(article.slug, articleType || article.type)} prefetch={false} target="_blank">
               <Button
                 type="button" variant="outline" size="sm"
                 className="gap-1.5 text-xs rounded-xl border-[#6B7280]/30 text-stone-300 hover:text-white"
@@ -569,6 +664,16 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
                 <span className="text-xs font-fira font-bold">إدراج صورة</span>
                 <input type="file" accept="image/*" onChange={handleInlineImageUpload} className="hidden" disabled={uploadingInlineImg} />
               </label>
+
+              <button
+                type="button"
+                onClick={openNewMathModal}
+                className="cursor-pointer p-1.5 px-2.5 rounded-lg hover:bg-[#0D0D0D] text-stone-200 hover:text-[#E84A0C] transition-colors flex items-center gap-1.5 border border-[#6B7280]/30 bg-[#0D0D0D]"
+                title="إدراج معادلة رياضية (LaTeX)"
+              >
+                <Sigma className="w-4 h-4 text-[#E84A0C]" />
+                <span className="text-xs font-sans font-bold">معادلة رياضية</span>
+              </button>
             </div>
 
             <div className="p-4 sm:p-8 bg-[#121A2B]/80 flex justify-center overflow-x-auto min-h-[700px] rounded-b-2xl">
@@ -763,6 +868,16 @@ export function ArticleEditor({ article, availableMembers = [], availablePartner
           </div>
         )}
       </div>
+
+      <MathEditorModal
+        isOpen={mathModal.isOpen}
+        initialLatex={mathModal.latex}
+        initialDisplayMode={mathModal.displayMode}
+        isEditingExisting={mathModal.pos !== null}
+        onClose={() => setMathModal((prev) => ({ ...prev, isOpen: false }))}
+        onSave={handleSaveMath}
+        onDelete={handleDeleteMath}
+      />
     </form>
   );
 }

@@ -63,7 +63,7 @@ export default function AcademicArticlesCatalogPage() {
       {/* Official Newspaper Academic Header Banner */}
       <div className="text-center space-y-4 relative z-10 border-b border-stone-800 pb-8">
         <div className="flex flex-wrap items-center justify-between text-[11px] font-mono uppercase tracking-widest text-stone-400 pb-2 border-b border-stone-800">
-          <span>VOL. IV • ACADEMIC JOURNAL</span>
+          <span>VOL. 1 • FIRST EDITION</span>
           <span>THE PROMETHEUS POST</span>
           <span>OPEN ACCESS RESEARCH</span>
         </div>
@@ -160,7 +160,7 @@ export default function AcademicArticlesCatalogPage() {
                   </div>
 
                   <h3 className="font-['Playfair_Display',serif] text-lg font-bold text-white group-hover:text-[#E84A0C] transition-all duration-300">
-                    <Link href={`/articles/${article.slug}`}>
+                    <Link href={`/articles/${article.slug}`} prefetch={false}>
                       {article.title}
                     </Link>
                   </h3>

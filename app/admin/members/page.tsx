@@ -129,6 +129,7 @@ export default async function AdminMembersPage() {
                     {mem.certificateCode ? (
                       <Link
                         href={`/verify/${mem.certificateCode}`}
+                        prefetch={false}
                         target="_blank"
                         className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400 hover:underline"
                       >

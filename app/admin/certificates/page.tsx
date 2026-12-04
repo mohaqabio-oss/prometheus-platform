@@ -82,7 +82,7 @@ export default async function AdminCertificatesPage() {
             )}
 
             <div className="pt-2 flex items-center justify-between gap-3">
-              <Link href={`/verify/${cert.certificateCode}`} target="_blank">
+              <Link href={`/verify/${cert.certificateCode}`} prefetch={false} target="_blank">
                 <Button variant="outline" size="sm" className="gap-1.5 text-xs rounded-xl border-[#6B7280]/30 text-white">
                   <span>صفحة التوثيق العامة</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#E84A0C]" />

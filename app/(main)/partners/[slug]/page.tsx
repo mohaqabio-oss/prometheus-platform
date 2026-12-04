@@ -73,7 +73,7 @@ export default async function PartnerProfilePage({ params }: Props) {
         <div className="absolute inset-0 radial-glow-amber pointer-events-none opacity-50" />
 
         <div className="relative max-w-5xl mx-auto">
-          <Link href="/partners"
+          <Link href="/partners" prefetch={false}
             className="inline-flex items-center gap-2 text-xs text-[#6B7280] hover:text-[#D49B4B] mb-8 transition-colors font-fira">
             <ArrowLeft className="w-4 h-4" />
             العودة إلى شبكة الشركاء
@@ -140,7 +140,7 @@ export default async function PartnerProfilePage({ params }: Props) {
             </h2>
             <div className="grid gap-4">
               {relatedArticles.map((article: any) => (
-                <Link key={article.id} href={getArticlePublicUrl(article.slug, article.type)}
+                <Link key={article.id} href={getArticlePublicUrl(article.slug, article.type)} prefetch={false}
                   className="group archival-card rounded-xl p-5 hover:shadow-lg transition-all duration-200">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
@@ -194,7 +194,7 @@ export default async function PartnerProfilePage({ params }: Props) {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {relatedProjects.map((project: any) => (
-                <Link key={project.id} href={`/projects/${project.slug}`}
+                <Link key={project.id} href={`/projects/${project.slug}`} prefetch={false}
                   className="group archival-card rounded-xl overflow-hidden hover:shadow-lg transition-all duration-200">
                   {project.coverImage && (
                     <div className="h-32 overflow-hidden bg-[#1E293B]">

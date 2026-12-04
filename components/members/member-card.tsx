@@ -84,7 +84,7 @@ export function MemberCard({ member }: MemberCardProps) {
             </div>
 
             <h3 className="font-display text-base font-bold text-white group-hover:text-[#E84A0C] transition-all duration-300">
-              <Link href={`/members/${member.id}`}>{member.name}</Link>
+              <Link href={`/members/${member.id}`} prefetch={false}>{member.name}</Link>
             </h3>
             <p className="text-xs font-mono text-stone-400">{member.role}</p>
           </div>
@@ -102,6 +102,7 @@ export function MemberCard({ member }: MemberCardProps) {
 
           <Link
             href={`/members/${member.id}`}
+            prefetch={false}
             className="w-full inline-flex items-center justify-center gap-1.5 text-xs rounded-xl border border-white/15 text-white bg-white/5 hover:bg-[#E84A0C] hover:border-[#E84A0C] h-8 px-3 transition-all duration-300 font-medium cursor-pointer"
           >
             <span>عرض الملف الشخصي</span>

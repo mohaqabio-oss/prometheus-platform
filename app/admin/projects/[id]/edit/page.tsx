@@ -34,7 +34,7 @@ export default async function EditProjectPage({ params }: Props) {
   return (
     <div className="space-y-6 animate-fade-in font-sans">
       <div className="flex items-center gap-3">
-        <Link href="/admin/projects"
+        <Link href="/admin/projects" prefetch={false}
           className="p-2 rounded-xl bg-[#1A2B4A] text-[#6B7280] hover:text-white hover:bg-[#E84A0C]/10 transition-colors">
           <ArrowLeft className="w-4 h-4" />
         </Link>

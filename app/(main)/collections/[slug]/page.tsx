@@ -51,7 +51,7 @@ export default async function SingleCollectionPage({ params }: CollectionPagePro
       
       {/* Back Button */}
       <div>
-        <Link href="/collections">
+        <Link href="/collections" prefetch={false}>
           <Button variant="ghost" size="sm" className="gap-2 text-[#6B7280] hover:text-white">
             <ArrowLeft className="w-4 h-4 rotate-180 text-[#E84A0C]" />
             <span>العودة للسلاسل والمجموعات</span>
@@ -100,7 +100,7 @@ export default async function SingleCollectionPage({ params }: CollectionPagePro
                 </div>
 
                 <h3 className="font-display text-base font-bold text-white hover:text-[#E84A0C] transition-all duration-300">
-                  <Link href="/blog">{article.title}</Link>
+                  <Link href="/blog" prefetch={false}>{article.title}</Link>
                 </h3>
 
                 <p className="text-xs text-[#6B7280] line-clamp-2 leading-relaxed">

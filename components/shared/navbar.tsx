@@ -27,7 +27,7 @@ export function Navbar() {
       <div className="container mx-auto flex h-20 items-center justify-between px-4 sm:px-6 md:px-8">
         
         {/* Brand Logo & Slogan */}
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link href="/" prefetch={false} className="flex items-center gap-3 group">
           <div className="relative flex items-center justify-center p-1.5 rounded-xl bg-[#0D1322] border border-white/15 group-hover:border-[#E84A0C]/80 shadow-lg transition-all duration-300">
             <Image
               src="/logo-dark.PNG"
@@ -56,6 +56,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
                 className={cn(
                   "transition-all duration-300 font-sans hover:text-[#E84A0C] py-1 px-2 rounded-lg",
                   isActive
@@ -73,6 +74,7 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           <Link
             href="/login"
+            prefetch={false}
             className="inline-flex items-center justify-center font-medium gap-2 border border-white/15 bg-white/5 text-white hover:text-[#E84A0C] hover:border-[#E84A0C]/40 text-xs rounded-xl h-8 px-3 transition-all duration-300 backdrop-blur-md cursor-pointer select-none"
           >
             <Shield className="w-3.5 h-3.5 text-[#E84A0C]" />
@@ -81,6 +83,7 @@ export function Navbar() {
 
           <Link
             href="/join-us"
+            prefetch={false}
             className="inline-flex items-center justify-center font-medium text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl h-8 px-3 shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer select-none"
           >
             تقديم طلب انضمام
@@ -109,6 +112,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-stone-200 hover:text-[#E84A0C] py-1.5 transition-all duration-300 flex items-center justify-between border-b border-white/5"
               >
@@ -120,6 +124,7 @@ export function Navbar() {
           <div className="pt-4 border-t border-white/10 flex flex-col gap-2.5">
             <Link
               href="/login"
+              prefetch={false}
               onClick={() => setMobileMenuOpen(false)}
               className="w-full inline-flex items-center justify-center font-medium gap-2 text-xs rounded-xl border border-white/15 bg-white/5 text-white hover:text-[#E84A0C] h-9 px-3 transition-all duration-300 cursor-pointer"
             >
@@ -128,6 +133,7 @@ export function Navbar() {
             </Link>
             <Link
               href="/join-us"
+              prefetch={false}
               onClick={() => setMobileMenuOpen(false)}
               className="w-full inline-flex items-center justify-center font-medium text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl h-9 px-3 shadow-md transition-all duration-300 cursor-pointer"
             >

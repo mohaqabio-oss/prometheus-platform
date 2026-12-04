@@ -18,10 +18,8 @@ export default function AcademicJournalLayout({
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-[#E84A0C] font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#E84A0C] animate-pulse" />
-              مجلة بروميثيوس الأكاديمية المحكمة
+              النشر العلمي والطلابي • Prometheus Post
             </span>
-            <span className="text-stone-600">|</span>
-            <span>ISSN: 2958-8421 (Online)</span>
             <span className="text-stone-600 hidden sm:inline">|</span>
             <span className="hidden sm:inline">Open Access • CC BY 4.0</span>
           </div>
@@ -43,7 +41,7 @@ export default function AcademicJournalLayout({
         <div className="container mx-auto max-w-6xl flex h-20 items-center justify-between px-4 sm:px-6">
           
           {/* Journal Branding */}
-          <Link href="/" className="flex items-center gap-3.5 group">
+          <Link href="/" prefetch={false} className="flex items-center gap-3.5 group">
             <div className="relative flex items-center justify-center p-2 rounded-xl bg-[#0D1322] border border-white/15 group-hover:border-[#E84A0C] shadow-lg transition-all duration-300">
               <Image
                 src="/logo-dark.PNG"
@@ -68,30 +66,35 @@ export default function AcademicJournalLayout({
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium">
             <Link
               href="/"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1 font-sans"
             >
               الرئيسية
             </Link>
             <Link
               href="/articles"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1 font-sans"
             >
               الأرشيف والأوراق البحثية
             </Link>
             <Link
               href="/editorial-board"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1 font-sans"
             >
               الهيئة التحريرية
             </Link>
             <Link
               href="/publication-ethics"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1 font-sans"
             >
               أخلاقيات النشر
             </Link>
             <Link
               href="/contact"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1 font-sans"
             >
               تواصل مع التحرير
@@ -100,7 +103,7 @@ export default function AcademicJournalLayout({
 
           {/* Action Button */}
           <div className="flex items-center gap-3">
-            <Link href="/contact">
+            <Link href="/contact" prefetch={false}>
               <Button
                 size="sm"
                 className="gap-2 text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl shadow-lg transition-all"
@@ -145,17 +148,17 @@ export default function AcademicJournalLayout({
               </h4>
               <ul className="space-y-2 font-sans">
                 <li>
-                  <Link href="/publication-ethics" className="hover:text-[#E84A0C] transition-colors">
+                  <Link href="/publication-ethics" prefetch={false} className="hover:text-[#E84A0C] transition-colors">
                     التحكيم الأكاديمي المزدوج
                   </Link>
                 </li>
                 <li>
-                  <Link href="/publication-ethics" className="hover:text-[#E84A0C] transition-colors">
+                  <Link href="/publication-ethics" prefetch={false} className="hover:text-[#E84A0C] transition-colors">
                     ترخيص الوصول الحر (CC BY 4.0)
                   </Link>
                 </li>
                 <li>
-                  <Link href="/editorial-board" className="hover:text-[#E84A0C] transition-colors">
+                  <Link href="/editorial-board" prefetch={false} className="hover:text-[#E84A0C] transition-colors">
                     أعضاء هيئة التحرير
                   </Link>
                 </li>

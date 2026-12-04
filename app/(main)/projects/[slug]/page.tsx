@@ -130,6 +130,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-10">
           <Link
             href="/projects"
+            prefetch={false}
             className="inline-flex items-center gap-2 text-xs text-[#6B7280] hover:text-[#D49B4B] mb-6 transition-colors font-fira"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -289,6 +290,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
               <Link
                 href={blogArticleSlug}
+                prefetch={false}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#E84A0C] hover:bg-[#D03E06] text-white font-cairo font-bold text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 shrink-0"
               >
                 <span>قراءة التقرير الكامل</span>
@@ -337,6 +339,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                       <div className="pt-2 border-t border-[#1E293B]">
                         <Link
                           href={`/attendance/${sess.id}`}
+                          prefetch={false}
                           className="inline-flex items-center gap-1.5 text-xs text-[#E84A0C] hover:text-[#D03E06] font-bold font-cairo"
                         >
                           <span>تسجيل الحضور الآن في الجلسة</span>
@@ -368,6 +371,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                   <Link
                     key={pr.member.id}
                     href={`/members/${pr.member.id}`}
+                    prefetch={false}
                     className="group flex flex-col items-center text-center p-4 rounded-2xl bg-[#141C2F] border border-[#1E293B] hover:border-[#D49B4B]/40 transition-all duration-200"
                   >
                     <div className="w-16 h-16 rounded-full overflow-hidden mb-3 border-2 border-[#D49B4B]/20 group-hover:border-[#D49B4B] transition-colors shrink-0">
@@ -442,6 +446,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                 <Link
                   key={pp.partner.id}
                   href={`/partners/${pp.partner.slug}`}
+                  prefetch={false}
                   className="flex items-center gap-3 p-4 rounded-xl bg-[#141C2F] border border-[#1E293B] hover:border-[#D49B4B]/40 transition-all duration-200 group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-white/5 overflow-hidden">
@@ -496,6 +501,7 @@ function ArticleList({ articles }: { articles: any[] }) {
         <Link
           key={article.id}
           href={getArticlePublicUrl(article.slug, article.type)}
+          prefetch={false}
           className="group archival-card rounded-xl p-5 hover:shadow-lg transition-all duration-200"
         >
           <div className="flex items-start gap-4">

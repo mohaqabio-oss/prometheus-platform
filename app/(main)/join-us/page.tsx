@@ -97,13 +97,13 @@ export default function JoinUsPage() {
             </div>
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/members">
+              <Link href="/members" prefetch={false}>
                 <Button variant="outline" size="sm" className="gap-2 text-xs rounded-xl border-white/15 text-white bg-white/5 hover:bg-[#E84A0C]">
                   <span>تصفح دليل الأعضاء حالياً</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </Link>
-              <Link href="/activities">
+              <Link href="/projects" prefetch={false}>
                 <Button size="sm" className="gap-2 text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl shadow-md">
                   <span>تصفح الأنشطة والدورات</span>
                 </Button>

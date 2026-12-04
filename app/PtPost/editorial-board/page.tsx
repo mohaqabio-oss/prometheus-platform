@@ -53,7 +53,7 @@ export default async function PrometheusPostEditorialBoardPage() {
           </div>
           <h3 className="font-display text-base font-bold text-white">معايير الفهرسة والتوثيق</h3>
           <p className="text-xs text-[#6B7280] leading-relaxed">
-            التزام بمعايير ISSN والترميز الرقمي والتفهرس للمقالات والمراجعات التخصصية.
+            التزام كامل بالمعايير الأكاديمية والتوثيق المنهجي والتفهرس الرقمي للأوراق والمراجعات.
           </p>
         </Card>
 

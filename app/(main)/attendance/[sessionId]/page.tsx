@@ -122,7 +122,7 @@ export default function AttendanceFormPage({ params }: AttendancePageProps) {
               لم يتم العثور على جلسة حضور بهذا المعرف. يرجى التأكد من الرابط الخاص بالجلسة.
             </p>
           </div>
-          <Link href="/">
+          <Link href="/" prefetch={false}>
             <Button variant="outline" size="sm" className="border-white/15 text-stone-300 text-xs">
               العودة للصفحة الرئيسية
             </Button>
@@ -170,7 +170,7 @@ export default function AttendanceFormPage({ params }: AttendancePageProps) {
           </div>
 
           <div className="pt-2 flex justify-center gap-3">
-            <Link href="/projects">
+            <Link href="/projects" prefetch={false}>
               <Button size="sm" className="bg-[#E84A0C] hover:bg-[#D03E06] text-white text-xs font-bold rounded-xl">
                 استعراض المشاريع والأنشطة
               </Button>
@@ -236,7 +236,7 @@ export default function AttendanceFormPage({ params }: AttendancePageProps) {
             >
               تسجيل شخص آخر
             </Button>
-            <Link href="/" className="inline-flex items-center gap-2 text-xs text-stone-400 hover:text-[#E84A0C] font-mono transition-colors py-2">
+            <Link href="/" prefetch={false} className="inline-flex items-center gap-2 text-xs text-stone-400 hover:text-[#E84A0C] font-mono transition-colors py-2">
               <span>العودة للصفحة الرئيسية</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -254,7 +254,7 @@ export default function AttendanceFormPage({ params }: AttendancePageProps) {
         
         {/* Top Header Card */}
         <div className="text-center space-y-3">
-          <Link href="/" className="inline-flex items-center gap-2 group">
+          <Link href="/" prefetch={false} className="inline-flex items-center gap-2 group">
             <div className="p-2 rounded-xl bg-[#0D1322] border border-white/10 group-hover:border-[#E84A0C]">
               <Image
                 src="/logo-dark.PNG"

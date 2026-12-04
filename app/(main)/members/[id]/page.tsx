@@ -88,6 +88,7 @@ export default async function SingleMemberProfilePage({ params }: MemberProfileP
 
         {/* Back Navigation */}
         <Link href="/members"
+          prefetch={false}
           className="inline-flex items-center gap-2 text-sm text-[#6B7280] hover:text-[#D49B4B] transition-colors font-sans">
           <ArrowLeft className="w-4 h-4 text-[#D49B4B]" />
           العودة إلى دليل الكادر
@@ -186,7 +187,7 @@ export default async function SingleMemberProfilePage({ params }: MemberProfileP
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {projectRoles.map((pr: any) => (
-                <Link key={pr.project.id} href={`/projects/${pr.project.slug}`}
+                <Link key={pr.project.id} href={`/projects/${pr.project.slug}`} prefetch={false}
                   className="group archival-card rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300">
                   {pr.project.coverImage && (
                     <div className="h-28 overflow-hidden bg-[#1E293B]">
@@ -289,7 +290,7 @@ function ArticleCard({ article, memberId, type }: { article: any; memberId: stri
   const memberRole = article.memberRoles?.find((mr: any) => mr.memberId === memberId)?.roleName || "مؤلف مشارك";
 
   return (
-    <Link href={getArticlePublicUrl(article.slug, type)}
+    <Link href={getArticlePublicUrl(article.slug, type)} prefetch={false}
       className="group archival-card rounded-xl p-5 flex items-start gap-4 hover:shadow-lg transition-all duration-200">
       {article.coverImage && (
         <div className="w-20 h-16 rounded-lg overflow-hidden shrink-0 bg-[#1E293B]">

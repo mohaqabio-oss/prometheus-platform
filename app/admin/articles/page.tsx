@@ -58,7 +58,7 @@ export default async function AdminArticlesPage() {
             : "لوحة تحكم المجلة العلمية: كتابة المقالات بمحرر غني، التحرير، حذف المقالات، واعتماد النشر الرسمي."
         }
         action={
-          <Link href="/admin/articles/new">
+          <Link href="/admin/articles/new" prefetch={false}>
             <Button size="sm" className="gap-1.5 text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl shadow-md">
               <PlusCircle className="w-4 h-4" />
               <span>كتابة مقالة جديدة (WordPress Editor)</span>
@@ -103,7 +103,7 @@ export default async function AdminArticlesPage() {
                     {/* Title */}
                     <td className="p-4 max-w-xs sm:max-w-sm">
                       <p className="font-display font-bold text-white text-sm hover:text-[#E84A0C] transition-colors">
-                        <Link href={`/admin/articles/${art.id}/edit`}>
+                        <Link href={`/admin/articles/${art.id}/edit`} prefetch={false}>
                           {art.title}
                         </Link>
                       </p>
@@ -159,13 +159,13 @@ export default async function AdminArticlesPage() {
                     <td className="p-4 text-left">
                       <div className="flex items-center justify-end gap-2">
                         {art.status === "PUBLISHED" && (
-                          <Link href={getArticlePublicUrl(art.slug, art.type)} target="_blank">
+                          <Link href={getArticlePublicUrl(art.slug, art.type)} prefetch={false} target="_blank">
                             <Button variant="outline" size="sm" className="h-8 px-2 text-xs rounded-xl border-[#6B7280]/30 text-white">
                               <Eye className="w-3.5 h-3.5" />
                             </Button>
                           </Link>
                         )}
-                        <Link href={`/admin/articles/${art.id}/edit`}>
+                        <Link href={`/admin/articles/${art.id}/edit`} prefetch={false}>
                           <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs gap-1 rounded-xl border-[#6B7280]/30 text-white hover:text-[#E84A0C]">
                             <Edit className="w-3.5 h-3.5" />
                             <span>تعديل</span>

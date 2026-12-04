@@ -25,8 +25,7 @@ export const metadata: Metadata = {
 export default async function PrometheusPostHomePage() {
   // Query ONLY articles with type === "ACADEMIC" and status === "PUBLISHED"
   let academicArticles: any[] = [];
-  let totalAcademicCount = 0;
-  let totalReviewersCount = 0;
+  let publishedCount = 0;
 
   try {
     academicArticles = await prisma.article.findMany({
@@ -43,14 +42,11 @@ export default async function PrometheusPostHomePage() {
       take: 9,
     });
 
-    totalAcademicCount = await prisma.article.count({
+    publishedCount = await prisma.article.count({
       where: {
         status: "PUBLISHED",
-        type: ArticleType.ACADEMIC,
       },
     });
-
-    totalReviewersCount = await prisma.editorialMember.count();
   } catch (err) {
     console.error("[PtPost_HOME_QUERY_ERROR]:", err);
   }
@@ -65,9 +61,9 @@ export default async function PrometheusPostHomePage() {
       {/* 1. Official Newspaper Masthead Header Banner */}
       <div className="text-center space-y-4 relative z-10 border-b border-stone-800 pb-10">
         <div className="flex flex-wrap items-center justify-between text-[11px] font-mono uppercase tracking-widest text-stone-400 pb-3 border-b border-stone-800">
-          <span>VOL. IV • ISSUE 02</span>
+          <span>VOL. 1 • FIRST EDITION</span>
           <span>THE PROMETHEUS POST</span>
-          <span>DOUBLE-BLIND PEER REVIEWED</span>
+          <span>مراجعة وتحرير علمي مستقل</span>
         </div>
 
         <div className="border-y-2 border-stone-700 py-8 my-3 bg-[#0D1322]/80 backdrop-blur-xl rounded-2xl shadow-xl">
@@ -98,22 +94,18 @@ export default async function PrometheusPostHomePage() {
       </div>
 
       {/* 2. Journal Highlights & Volume Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 relative z-10">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 relative z-10">
         <Card className="p-5 bg-[#0D1322]/80 border border-white/10 rounded-2xl text-center space-y-1 shadow-md">
-          <p className="text-3xl font-mono font-bold text-[#E84A0C]">+{totalAcademicCount}</p>
-          <p className="text-xs text-stone-400 font-sans">ورقة بحثية منشورة</p>
-        </Card>
-        <Card className="p-5 bg-[#0D1322]/80 border border-white/10 rounded-2xl text-center space-y-1 shadow-md">
-          <p className="text-3xl font-mono font-bold text-amber-500">+{totalReviewersCount}</p>
-          <p className="text-xs text-stone-400 font-sans">محكماً أكاديمياً معتمداً</p>
+          <p className="text-3xl font-mono font-bold text-[#E84A0C]">+{publishedCount || academicArticles.length}</p>
+          <p className="text-xs text-stone-400 font-sans">أبحاث ومقالات علمية</p>
         </Card>
         <Card className="p-5 bg-[#0D1322]/80 border border-white/10 rounded-2xl text-center space-y-1 shadow-md">
           <p className="text-3xl font-mono font-bold text-white">100%</p>
           <p className="text-xs text-stone-400 font-sans">وصول حر ومجاني</p>
         </Card>
         <Card className="p-5 bg-[#0D1322]/80 border border-white/10 rounded-2xl text-center space-y-1 shadow-md">
-          <p className="text-3xl font-mono font-bold text-emerald-400">Vol. 4</p>
-          <p className="text-xs text-stone-400 font-sans">الإصدار الدوري الحالي</p>
+          <p className="text-3xl font-mono font-bold text-emerald-400">Vol. 1</p>
+          <p className="text-xs text-stone-400 font-sans">الإصدار التأسيسي</p>
         </Card>
       </div>
 
@@ -125,7 +117,7 @@ export default async function PrometheusPostHomePage() {
             title="الأوراق البحثية والمراجعات المعتمدة"
             description="جميع الأبحاث المنشورة خضعت لبروتوكول التحكيم المزدوج التعمية والتدقيق المنهجي الصارم."
           />
-          <Link href="/PtPost/articles" className="shrink-0">
+          <Link href="/PtPost/articles" prefetch={false} className="shrink-0">
             <Button
               variant="outline"
               size="sm"
@@ -163,7 +155,7 @@ export default async function PrometheusPostHomePage() {
                     </div>
 
                     <h3 className="font-['Playfair_Display',serif] text-lg font-bold text-white group-hover:text-[#E84A0C] transition-colors leading-snug">
-                      <Link href={`/PtPost/articles/${article.slug}`}>
+                      <Link href={`/PtPost/articles/${article.slug}`} prefetch={false}>
                         {article.title}
                       </Link>
                     </h3>
@@ -179,6 +171,7 @@ export default async function PrometheusPostHomePage() {
                     <span className="truncate max-w-[180px]">{authorsText}</span>
                     <Link
                       href={`/PtPost/articles/${article.slug}`}
+                      prefetch={false}
                       className="flex items-center gap-1 text-[#E84A0C] hover:underline"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
@@ -213,12 +206,12 @@ export default async function PrometheusPostHomePage() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Link href="/PtPost/publication-ethics">
+          <Link href="/PtPost/publication-ethics" prefetch={false}>
             <Button variant="outline" size="sm" className="text-xs border-white/15 bg-white/5 text-white hover:text-[#E84A0C]">
               دليل أخلاقيات النشر
             </Button>
           </Link>
-          <Link href="/contact">
+          <Link href="/contact" prefetch={false}>
             <Button size="sm" className="text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white font-bold shadow-lg">
               إرسال ورقة للتحكيم
             </Button>

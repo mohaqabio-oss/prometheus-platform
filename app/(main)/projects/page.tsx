@@ -65,7 +65,7 @@ export default async function ProjectsPublicPage() {
             {projects.map((project) => {
               const st = STATUS_MAP[project.status] || STATUS_MAP.PLANNED;
               return (
-                <Link key={project.id} href={`/projects/${project.slug}`}
+                <Link key={project.id} href={`/projects/${project.slug}`} prefetch={false}
                   className="group archival-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300">
                   {/* Cover */}
                   <div className="h-48 overflow-hidden bg-[#0D0D0D]">

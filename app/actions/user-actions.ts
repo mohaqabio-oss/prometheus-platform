@@ -66,7 +66,7 @@ export async function getAdminUsersList(): Promise<AdminUserItem[]> {
     });
 
 
-    return users.map((u) => ({
+    return users.map((u: any) => ({
 
       id: u.id,
 
@@ -76,7 +76,7 @@ export async function getAdminUsersList(): Promise<AdminUserItem[]> {
 
       role: u.role || "MEMBER",
 
-      roles: u.roles && u.roles.length > 0 ? u.roles : [u.role || "MEMBER"],
+      roles: [u.role || "MEMBER"],
 
       createdAt: u.createdAt.toISOString(),
 
@@ -153,8 +153,6 @@ export async function createUserAction(prevState: any, formData: FormData) {
 
         role: roleType,
 
-        roles: [roleType],
-
       },
 
     });
@@ -229,8 +227,6 @@ export async function updateUserRoleAction(userId: string, newRole: RoleType) {
       data: {
 
         role: newRole,
-
-        roles: [newRole],
 
       },
 

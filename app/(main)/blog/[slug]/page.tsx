@@ -51,6 +51,7 @@ export default async function SingleBlogPostPage({ params }: BlogDetailPageProps
         author: true,
         authors: true,
         category: true,
+        memberRoles: { include: { member: true } },
         partners: { include: { partner: true } },
       },
     });
@@ -61,6 +62,14 @@ export default async function SingleBlogPostPage({ params }: BlogDetailPageProps
         const canonicalUrl = getArticlePublicUrl(article.slug, article.type);
         redirect(canonicalUrl);
       }
+
+      // Ensure both coverImage and image property accessors are available
+      const resolvedCoverUrl = article.coverImage || article.image || null;
+      article.coverImage = resolvedCoverUrl;
+      article.image = resolvedCoverUrl;
+
+      // Log the value of the image src before rendering
+      console.log("Article cover URL:", article?.coverImage || article?.image);
 
       // Increment views count in background
       incrementArticleViewCount(article.id).catch(() => {});
@@ -74,6 +83,12 @@ export default async function SingleBlogPostPage({ params }: BlogDetailPageProps
         take: 5,
         orderBy: { createdAt: "desc" },
       });
+
+      recentPosts = recentPosts.map((a: any) => ({
+        ...a,
+        coverImage: a.coverImage || a.image || null,
+        image: a.coverImage || a.image || null,
+      }));
     }
   } catch (e: any) {
     if (e?.digest?.startsWith("NEXT_REDIRECT")) {

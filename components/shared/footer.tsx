@@ -16,7 +16,7 @@ export function Footer() {
           
           {/* Col 1: Organization Summary & Brand Slogan */}
           <div className="space-y-4 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/" prefetch={false} className="flex items-center gap-2.5">
               <div className="flex p-1.5 items-center justify-center rounded-xl bg-[#0D1322] border border-white/15 shadow-lg">
                 <Image
                   src="/logo-dark.PNG"
@@ -62,11 +62,11 @@ export function Footer() {
               الروابط السريعة
             </p>
             <ul className="space-y-2 text-stone-400 font-sans">
-              <li><Link href="/" className="hover:text-[#E84A0C] transition-all duration-300">الرئيسية</Link></li>
-              <li><Link href="/activities" className="hover:text-[#E84A0C] transition-all duration-300">الأنشطة والدورات</Link></li>
-              <li><Link href="/blog" className="hover:text-[#E84A0C] transition-all duration-300">المدونة العامة</Link></li>
-              <li><Link href="/members" className="hover:text-[#E84A0C] transition-all duration-300">فريقنا والتخصصات</Link></li>
-              <li><Link href="/join-us" className="hover:text-[#E84A0C] transition-all duration-300">تقديم طلب انضمام</Link></li>
+              <li><Link href="/" prefetch={false} className="hover:text-[#E84A0C] transition-all duration-300">الرئيسية</Link></li>
+              <li><Link href="/projects" prefetch={false} className="hover:text-[#E84A0C] transition-all duration-300">الأنشطة والدورات</Link></li>
+              <li><Link href="/blog" prefetch={false} className="hover:text-[#E84A0C] transition-all duration-300">المدونة العامة</Link></li>
+              <li><Link href="/members" prefetch={false} className="hover:text-[#E84A0C] transition-all duration-300">فريقنا والتخصصات</Link></li>
+              <li><Link href="/join-us" prefetch={false} className="hover:text-[#E84A0C] transition-all duration-300">تقديم طلب انضمام</Link></li>
             </ul>
           </div>
 
@@ -95,7 +95,7 @@ export function Footer() {
             </div>
 
             <div className="pt-2">
-              <Link href="/login" className="inline-flex items-center gap-2 text-xs font-mono text-stone-400 hover:text-[#E84A0C] transition-all duration-300">
+              <Link href="/login" prefetch={false} className="inline-flex items-center gap-2 text-xs font-mono text-stone-400 hover:text-[#E84A0C] transition-all duration-300">
                 <Shield className="w-3.5 h-3.5 text-[#E84A0C]" />
                 <span>دخول الكادر الإداري ←</span>
               </Link>

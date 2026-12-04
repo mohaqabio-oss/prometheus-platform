@@ -699,7 +699,7 @@ export function ProjectEditor({ project, availableMembers, availableArticles, av
                       <span>+ إضافة حاضر</span>
                     </Button>
 
-                    <Link href={`/attendance/${s.id}`} target="_blank">
+                    <Link href={`/attendance/${s.id}`} prefetch={false} target="_blank">
                       <Button size="sm" variant="outline" className="border-[#6B7280]/30 text-stone-300 text-xs rounded-xl gap-1">
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>معاينة الاستمارة</span>

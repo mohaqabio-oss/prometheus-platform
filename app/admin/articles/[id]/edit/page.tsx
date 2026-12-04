@@ -124,7 +124,7 @@ export default async function EditArticlePage({ params }: EditArticlePageProps) 
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/articles">
+        <Link href="/admin/articles" prefetch={false}>
           <Button variant="ghost" size="sm" className="gap-2 text-[#6B7280] hover:text-white">
             <ArrowLeft className="w-4 h-4 text-[#E84A0C]" />
             <span>العودة لوحة تحكم المقالات والمجلة</span>

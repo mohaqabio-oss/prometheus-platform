@@ -8,6 +8,31 @@ interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackClassName?: string;
 }
 
+function normalizeSrc(src?: string | null): string {
+  if (!src || typeof src !== "string") return "";
+  const trimmed = src.trim();
+  if (!trimmed) return "";
+  if (/^(https?:|\/\/|data:|blob:)/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("/public/uploads/")) {
+    return trimmed.slice(7);
+  }
+  if (trimmed.startsWith("public/uploads/")) {
+    return `/${trimmed.slice(7)}`;
+  }
+  if (trimmed.startsWith("uploads/")) {
+    return `/${trimmed}`;
+  }
+  if (trimmed.startsWith("./uploads/")) {
+    return `/${trimmed.slice(2)}`;
+  }
+  if (trimmed.startsWith("/")) {
+    return trimmed;
+  }
+  return `/${trimmed}`;
+}
+
 export function SafeImage({
   src,
   alt = "",
@@ -17,9 +42,15 @@ export function SafeImage({
   ...props
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
+  const normalizedSrc = normalizeSrc(src);
 
-  // If no src or error occurred, display the elegant fallback UI
-  if (!src || hasError) {
+  // Reset error state when src changes
+  React.useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  // If no src or image loading error occurred, display the fallback UI
+  if (!normalizedSrc || hasError) {
     const containerClasses = fallbackClassName || `${className} flex flex-col items-center justify-center bg-gradient-to-br from-[#1A2B4A]/80 via-[#0D1322] to-[#080C16] text-[#6B7280] p-4 select-none`;
 
     switch (fallbackType) {
@@ -55,7 +86,7 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={normalizedSrc}
       alt={alt}
       className={className}
       onError={() => setHasError(true)}

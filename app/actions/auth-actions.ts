@@ -64,7 +64,7 @@ export async function loginAction(prevState: any, formData: FormData) {
           userId = dbUser.id;
           userEmail = dbUser.email;
           fullName = dbUser.fullName || dbUser.email.split("@")[0];
-          userRoles = dbUser.roles && dbUser.roles.length > 0 ? dbUser.roles : [dbUser.role];
+          userRoles = [dbUser.role || "MEMBER"];
         }
       }
     } catch (dbErr) {

@@ -80,7 +80,8 @@ export function HeroSection({
           {/* Call to Action Buttons */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
             <Link
-              href="/activities"
+              href="/projects"
+              prefetch={false}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-sm font-bold bg-[#E84A0C] hover:bg-[#d03e06] text-white rounded-xl shadow-xl transition-all duration-300 h-12 px-6"
             >
               <span>تصفح أنشطة ودورات بروميثيوس</span>
@@ -89,6 +90,7 @@ export function HeroSection({
 
             <Link
               href="/join-us"
+              prefetch={false}
               className="w-full sm:w-auto inline-flex items-center justify-center text-sm font-medium border border-white/15 bg-white/5 text-white hover:text-[#E84A0C] hover:border-[#E84A0C]/50 rounded-xl transition-all duration-300 h-12 px-6 backdrop-blur-md"
             >
               <span>تقديم طلب انضمام</span>

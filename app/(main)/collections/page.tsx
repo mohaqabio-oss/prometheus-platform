@@ -57,7 +57,7 @@ export default async function CollectionsIndexPage() {
                 </div>
 
                 <h2 className="font-display text-xl font-bold text-white hover:text-[#E84A0C] transition-all duration-300">
-                  <Link href={`/collections/${col.slug}`}>
+                  <Link href={`/collections/${col.slug}`} prefetch={false}>
                     {col.title}
                   </Link>
                 </h2>
@@ -72,7 +72,7 @@ export default async function CollectionsIndexPage() {
                   تضم {col.articles.length} مقالات علمية
                 </span>
 
-                <Link href={`/collections/${col.slug}`}>
+                <Link href={`/collections/${col.slug}`} prefetch={false}>
                   <Button size="sm" variant="outline" className="gap-2 text-xs rounded-xl border-[#6B7280]/30 text-white">
                     <span>تصفح السلسلة</span>
                     <ArrowLeft className="w-3.5 h-3.5 text-[#E84A0C]" />

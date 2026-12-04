@@ -36,19 +36,19 @@ export default function NotFound() {
 
         {/* Quick Navigation Action Grid */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link href="/">
+          <Link href="/" prefetch={false}>
             <Button size="sm" className="gap-2 text-xs w-full sm:w-auto bg-[#E84A0C] text-white">
               <Home className="w-4 h-4" />
               <span>Return Home</span>
             </Button>
           </Link>
-          <Link href="/articles">
+          <Link href="/articles" prefetch={false}>
             <Button variant="outline" size="sm" className="gap-2 text-xs w-full sm:w-auto border-[#6B7280]/30 text-white">
               <FileText className="w-4 h-4 text-[#E84A0C]" />
               <span>Prometheus Post</span>
             </Button>
           </Link>
-          <Link href="/members">
+          <Link href="/members" prefetch={false}>
             <Button variant="outline" size="sm" className="gap-2 text-xs w-full sm:w-auto border-[#6B7280]/30 text-white">
               <Users className="w-4 h-4 text-[#E84A0C]" />
               <span>Members Roster</span>

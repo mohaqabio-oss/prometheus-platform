@@ -30,6 +30,7 @@ function LoginForm() {
       {/* Back Link */}
       <Link
         href="/"
+        prefetch={false}
         className="inline-flex items-center gap-2 text-xs font-mono text-[#6B7280] hover:text-[#E84A0C] transition-all duration-300"
       >
         <ArrowLeft className="w-4 h-4" />

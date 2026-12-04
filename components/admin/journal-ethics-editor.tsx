@@ -67,6 +67,7 @@ export function JournalEthicsEditor({ initialSetting }: JournalEthicsEditorProps
           </div>
           <Link
             href="/PtPost/publication-ethics"
+            prefetch={false}
             target="_blank"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] underline hover:text-white"
           >
@@ -170,6 +171,7 @@ export function JournalEthicsEditor({ initialSetting }: JournalEthicsEditorProps
             {/* Quick Link to public page */}
             <Link
               href="/PtPost/publication-ethics"
+              prefetch={false}
               target="_blank"
               className="text-[11px] font-mono text-[#E84A0C] hover:underline flex items-center gap-1 ms-auto"
             >

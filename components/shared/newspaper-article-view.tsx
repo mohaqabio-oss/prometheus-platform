@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { getArticlePublicUrl } from "@/lib/routes";
 import { SafeImage } from "@/components/ui/safe-image";
+import { renderArticleContentWithMath } from "@/lib/katex-render";
 import {
   ArrowLeft,
   Clock,
@@ -31,11 +32,54 @@ export function NewspaperArticleView({
   backLinkHref = "/blog",
   backLinkLabel = "العودة إلى الصفحة الرئيسية",
 }: NewspaperArticleViewProps) {
+  const memberContributors = (article.memberRoles || []).map((mr: any) => ({
+    id: mr.member?.id || mr.memberId,
+    memberId: mr.member?.id || mr.memberId,
+    fullName: mr.member?.fullName || "عضو فريق بروميثيوس",
+    title: mr.roleName || mr.member?.title || "مؤلف مشارك",
+    departmentName: mr.member?.departmentName || "فريق بروميثيوس",
+    avatarUrl: mr.member?.avatarUrl || mr.member?.profileImage,
+    bio: mr.member?.bio,
+    isMember: true,
+  }));
+
+  const externalCoAuthors = (article.authors || []).map((au: any) => ({
+    id: au.id,
+    fullName: au.name,
+    title: au.role || "مؤلف مشارك",
+    departmentName: "مساهم خارجي",
+    avatarUrl: null,
+    bio: null,
+    isMember: false,
+  }));
+
+  const combinedContributors = [...memberContributors, ...externalCoAuthors];
+
   const authorsList =
-    article.authors && article.authors.length > 0
-      ? article.authors
+    combinedContributors.length > 0
+      ? combinedContributors
+      : article.guestAuthors && article.guestAuthors.length > 0
+      ? article.guestAuthors.map((g: string, idx: number) => ({
+          id: `guest-${idx}`,
+          fullName: g,
+          title: "مؤلف ضيف / مساهم خارجي",
+          departmentName: "مساهم خارجي",
+          avatarUrl: null,
+          bio: null,
+          isMember: false,
+        }))
       : article.author
-      ? [article.author]
+      ? [
+          {
+            id: article.author.id,
+            fullName: article.author.fullName || article.author.name || "محرر بروميثيوس",
+            title: "ناشر معتمد",
+            departmentName: "إدارة التحرير",
+            avatarUrl: article.author.image || article.author.avatarUrl,
+            bio: "المشرف على النشر والتحرير في منصة بروميثيوس.",
+            isMember: false,
+          },
+        ]
       : [
           {
             id: "default-author",
@@ -44,6 +88,7 @@ export function NewspaperArticleView({
             departmentName: "البحث والتحرير",
             avatarUrl: null,
             bio: "عضو فاعل ومساهم في إعداد المنشورات والبحوث لدى فريق بروميثيوس التطوعي.",
+            isMember: false,
           },
         ];
 
@@ -60,6 +105,11 @@ export function NewspaperArticleView({
         month: "long",
         day: "numeric",
       });
+
+  const renderedContentHtml = useMemo(
+    () => renderArticleContentWithMath(article.content || ""),
+    [article.content]
+  );
 
   useEffect(() => {
     // Hide missing images in article body so Safari/iPad doesn't show blue [?] icons
@@ -78,6 +128,32 @@ export function NewspaperArticleView({
     handleBrokenImages();
   }, [article.content]);
 
+  // Resolve cover image from either coverImage or image
+  const rawCoverUrl = article?.coverImage || article?.image;
+  console.log("Article cover URL:", article?.coverImage || article?.image);
+
+  let coverUrl = rawCoverUrl;
+  if (coverUrl && typeof coverUrl === "string") {
+    const trimmed = coverUrl.trim();
+    if (/^(https?:|\/\/|data:|blob:)/i.test(trimmed)) {
+      coverUrl = trimmed;
+    } else if (trimmed.startsWith("/public/uploads/")) {
+      coverUrl = trimmed.slice(7);
+    } else if (trimmed.startsWith("public/uploads/")) {
+      coverUrl = `/${trimmed.slice(7)}`;
+    } else if (trimmed.startsWith("uploads/")) {
+      coverUrl = `/${trimmed}`;
+    } else if (trimmed.startsWith("./uploads/")) {
+      coverUrl = `/${trimmed.slice(2)}`;
+    } else if (trimmed.startsWith("/")) {
+      coverUrl = trimmed;
+    } else {
+      coverUrl = `/${trimmed}`;
+    }
+  } else {
+    coverUrl = null;
+  }
+
   return (
     <article className="py-10 sm:py-16 bg-[#FCFBF9] min-h-screen !text-stone-900 animate-fade-in font-sans selection:bg-red-200 selection:!text-red-900">
       
@@ -91,7 +167,7 @@ export function NewspaperArticleView({
 
         {/* Top Navigation Bar */}
         <div className="mb-8 flex items-center justify-between border-b border-stone-200 pb-4">
-          <Link href={backLinkHref}>
+          <Link href={backLinkHref} prefetch={false}>
             <Button variant="ghost" size="sm" className="gap-2 !text-stone-700 hover:!text-black hover:bg-stone-200/50 transition-colors">
               <ArrowLeft className="w-4 h-4 !text-[#E84A0C]" />
               <span className="font-semibold">{backLinkLabel}</span>
@@ -106,7 +182,7 @@ export function NewspaperArticleView({
         {/* Classic Editorial Newspaper Masthead */}
         <header className="mb-12 text-center">
           <div className="flex flex-wrap items-center justify-between text-[11px] font-mono uppercase tracking-widest !text-stone-700 pb-2 border-b-2 border-black font-bold">
-            <span>VOL. IV • NO. 2026</span>
+            <span>VOL. 1 • FIRST EDITION</span>
             <span>{currentDateFormatted}</span>
             <span>INTERNATIONAL EDITION • FREE OPEN ACCESS</span>
           </div>
@@ -121,9 +197,9 @@ export function NewspaperArticleView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between text-[10px] font-mono uppercase tracking-widest !text-stone-700 pt-2 border-t-2 border-black font-bold">
-            <span>{article.type === "ACADEMIC" ? "PEER-REVIEWED RESEARCH" : "EDITORIAL & ESSAYS"}</span>
+            <span>{article.type === "ACADEMIC" ? "مراجعة وتحرير علمي مستقل" : "EDITORIAL & ESSAYS"}</span>
             <span>ATHENS & RIYADH</span>
-            <span>ISSN 2026-7890</span>
+            <span>OPEN ACCESS • CC BY 4.0</span>
           </div>
         </header>
 
@@ -153,19 +229,41 @@ export function NewspaperArticleView({
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2 space-x-reverse overflow-hidden">
                     {authorsList.map((au: any, index: number) => (
-                      <Avatar
-                        key={au.id || index}
-                        src={au.avatarUrl || au.profileImage}
-                        name={au.fullName || au.name}
-                        size="sm"
-                        className="ring-2 ring-[#FCFBF9]"
-                      />
+                      au.isMember && au.memberId ? (
+                        <Link key={au.id || index} href={`/members/${au.memberId}`} prefetch={false} title={au.fullName}>
+                          <Avatar
+                            src={au.avatarUrl || au.profileImage}
+                            name={au.fullName || au.name}
+                            size="sm"
+                            className="ring-2 ring-[#FCFBF9] hover:scale-105 transition-transform"
+                          />
+                        </Link>
+                      ) : (
+                        <Avatar
+                          key={au.id || index}
+                          src={au.avatarUrl || au.profileImage}
+                          name={au.fullName || au.name}
+                          size="sm"
+                          className="ring-2 ring-[#FCFBF9]"
+                        />
+                      )
                     ))}
                   </div>
                   <div>
                     <span>BY </span>
                     <strong className="!text-black font-bold uppercase tracking-wider">
-                      {[...authorsList.map((au: any) => au.fullName || au.name), ...(article.guestAuthors || [])].join(" & ")}
+                      {authorsList.map((au: any, idx: number) => (
+                        <React.Fragment key={au.id || idx}>
+                          {idx > 0 && " & "}
+                          {au.isMember && au.memberId ? (
+                            <Link href={`/members/${au.memberId}`} prefetch={false} className="hover:text-red-800 hover:underline">
+                              {au.fullName || au.name}
+                            </Link>
+                          ) : (
+                            <span>{au.fullName || au.name}</span>
+                          )}
+                        </React.Fragment>
+                      ))}
                     </strong>
                   </div>
                 </div>
@@ -184,36 +282,34 @@ export function NewspaperArticleView({
             </div>
 
             {/* Cover Image / Figure */}
-            {article.coverImage && (
-              <figure className="mb-10">
-                <div className="border border-stone-300 bg-white p-1 shadow-sm">
-                  <SafeImage
-                    src={article.coverImage}
-                    alt={article.title}
-                    fallbackType="article"
-                    className="w-full h-auto max-h-[550px] object-cover grayscale-[15%] contrast-[1.05]"
-                  />
-                </div>
-                <figcaption className="mt-3 text-[11px] font-mono !text-stone-600 flex justify-between items-center border-b border-stone-200 pb-3 font-bold">
-                  <span>FIGURE 1.0 — OFFICIAL PUBLICATION GRAPHIC</span>
-                  <span>PROMETHEUS MEDIA ARCHIVE</span>
-                </figcaption>
-              </figure>
-            )}
+            <figure className="mb-10">
+              <div className="border border-stone-300 bg-white p-1 shadow-sm overflow-hidden">
+                <SafeImage
+                  src={coverUrl}
+                  alt={article.title}
+                  fallbackType="article"
+                  fallbackClassName="w-full h-64 sm:h-80 md:h-96 flex flex-col items-center justify-center bg-gradient-to-br from-[#1A2B4A]/80 via-[#0D1322] to-[#080C16] text-[#6B7280] p-4 select-none"
+                  className="w-full h-auto max-h-[550px] object-cover grayscale-[15%] contrast-[1.05]"
+                />
+              </div>
+              <figcaption className="mt-3 text-[11px] font-mono !text-stone-600 flex justify-between items-center border-b border-stone-200 pb-3 font-bold">
+                <span>FIGURE 1.0 — OFFICIAL PUBLICATION GRAPHIC</span>
+                <span>PROMETHEUS MEDIA ARCHIVE</span>
+              </figcaption>
+            </figure>
 
             {/* Article Prose HTML Body */}
             <div className="article-body font-['Merriweather',serif] !text-stone-900 leading-relaxed text-base sm:text-lg space-y-6">
               {article.content && article.content.includes("<") ? (
                 <div
                   className="prose prose-stone max-w-none prose-lg [&_p]:leading-[2.2] [&_p]:!text-stone-900 [&_h1]:!text-black [&_h2]:!text-black [&_h3]:!text-black [&_h4]:!text-black [&_strong]:!text-black [&_li]:!text-stone-900 [&_img]:border [&_img]:border-stone-300 [&_img]:p-1 [&_img]:my-8 [&_blockquote]:border-l-4 [&_blockquote]:border-red-800 [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:bg-stone-100/50 [&_blockquote]:py-2 [&_h2]:font-['Playfair_Display',serif] [&_h2]:text-3xl [&_h2]:mt-10 [&_h3]:font-['Playfair_Display',serif] [&_h3]:text-2xl"
-                  dangerouslySetInnerHTML={{ __html: article.content }}
+                  dangerouslySetInnerHTML={{ __html: renderedContentHtml }}
                 />
               ) : (
-                <div className="space-y-6">
-                  {(article.content || "").split("\n\n").map((paragraph: string, idx: number) => (
-                    <p key={idx} className="leading-[2.2] !text-stone-900">{paragraph}</p>
-                  ))}
-                </div>
+                <div
+                  className="space-y-6"
+                  dangerouslySetInnerHTML={{ __html: renderedContentHtml }}
+                />
               )}
             </div>
 
@@ -239,25 +335,42 @@ export function NewspaperArticleView({
             <div className="pt-10 mt-10 border-t-4 border-black space-y-6">
               <h3 className="font-['Playfair_Display',serif] text-2xl font-black uppercase tracking-wider !text-black flex items-center gap-2">
                 <Users className="w-5 h-5 !text-red-800" />
-                <span>ABOUT THE AUTHORS</span>
+                <span>فريق العمل والمؤلفون المشاركون • ABOUT THE AUTHORS</span>
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {authorsList.map((author: any, index: number) => (
                   <Card
                     key={author.id || index}
-                    className="p-6 bg-white border border-stone-300 rounded-none shadow-sm space-y-4"
+                    className="p-6 bg-white border border-stone-300 rounded-none shadow-sm space-y-4 hover:border-black transition-colors"
                   >
                     <div className="flex items-start gap-4">
-                      <Avatar
-                        src={author.avatarUrl || author.profileImage}
-                        name={author.fullName || author.name}
-                        size="md"
-                        className="rounded-none border border-stone-300"
-                      />
+                      {author.isMember && author.memberId ? (
+                        <Link href={`/members/${author.memberId}`} prefetch={false}>
+                          <Avatar
+                            src={author.avatarUrl || author.profileImage}
+                            name={author.fullName || author.name}
+                            size="md"
+                            className="rounded-none border border-stone-300 hover:opacity-90"
+                          />
+                        </Link>
+                      ) : (
+                        <Avatar
+                          src={author.avatarUrl || author.profileImage}
+                          name={author.fullName || author.name}
+                          size="md"
+                          className="rounded-none border border-stone-300"
+                        />
+                      )}
                       <div className="space-y-1">
                         <h4 className="font-['Playfair_Display',serif] text-lg font-bold !text-black">
-                          {author.fullName || author.name}
+                          {author.isMember && author.memberId ? (
+                            <Link href={`/members/${author.memberId}`} prefetch={false} className="hover:text-red-800 hover:underline">
+                              {author.fullName || author.name}
+                            </Link>
+                          ) : (
+                            author.fullName || author.name
+                          )}
                         </h4>
                         <p className="text-[11px] font-mono !text-red-800 uppercase font-bold">
                           {author.title || "PROMETHEUS CONTRIBUTOR"}
@@ -272,6 +385,19 @@ export function NewspaperArticleView({
                       <p className="text-sm !text-stone-800 leading-relaxed font-serif border-t border-stone-100 pt-3">
                         {author.bio}
                       </p>
+                    )}
+
+                    {author.isMember && author.memberId && (
+                      <div className="pt-2 border-t border-stone-100 flex justify-end">
+                        <Link
+                          href={`/members/${author.memberId}`}
+                          prefetch={false}
+                          className="text-xs font-mono text-red-800 hover:underline inline-flex items-center gap-1 font-bold"
+                        >
+                          <span>عرض الملف الشخصي للعضو</span>
+                          <ArrowLeft className="w-3 h-3" />
+                        </Link>
+                      </div>
                     )}
                   </Card>
                 ))}
@@ -314,29 +440,33 @@ export function NewspaperArticleView({
               <div className="pt-6 border-t-2 border-stone-200 space-y-4">
                 <h3 className="font-['Playfair_Display',serif] text-xl font-black uppercase tracking-wider !text-black flex items-center gap-2">
                   <Building2 className="w-5 h-5 !text-red-800" />
-                  <span>AFFILIATED INSTITUTIONS • الشركاء والجهات الداعمة</span>
+                  <span>بالتعاون مع • IN COLLABORATION WITH</span>
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {article.partners.map((pa: any) => (
-                    <Link
-                      key={pa.partner?.id || pa.partnerId}
-                      href={`/partners/${pa.partner?.slug || pa.slug}`}
-                      className="p-4 bg-white border border-stone-300 hover:border-black transition-colors flex items-center gap-3 group"
-                    >
-                      <div className="w-12 h-12 bg-stone-50 border border-stone-200 p-1 flex items-center justify-center shrink-0">
-                        <SafeImage src={pa.partner?.logoUrl || pa.logoUrl} alt={pa.partner?.name || pa.name} fallbackType="partner" className="w-full h-full object-contain" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-['Playfair_Display',serif] text-sm font-bold !text-black group-hover:!text-red-800 transition-colors truncate">
-                          {pa.partner?.name || pa.name}
-                        </h4>
-                        <p className="text-[10px] font-mono !text-stone-500 uppercase font-bold">
-                          PARTNER ORGANIZATION
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
+                  {article.partners.map((pa: any) => {
+                    const partner = pa.partner || pa;
+                    return (
+                      <Link
+                        key={partner.id || pa.partnerId}
+                        href={`/partners/${partner.slug}`}
+                        prefetch={false}
+                        className="p-4 bg-white border border-stone-300 hover:border-black transition-colors flex items-center gap-3 group"
+                      >
+                        <div className="w-12 h-12 bg-stone-50 border border-stone-200 p-1 flex items-center justify-center shrink-0">
+                          <SafeImage src={partner.logoUrl} alt={partner.name} fallbackType="partner" className="w-full h-full object-contain" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h4 className="font-['Playfair_Display',serif] text-sm font-bold !text-black group-hover:!text-red-800 transition-colors truncate">
+                            {partner.name}
+                          </h4>
+                          <p className="text-[10px] font-mono !text-stone-500 uppercase font-bold">
+                            شريك مؤسسي متعاون
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -366,7 +496,7 @@ export function NewspaperArticleView({
                       </div>
 
                       <h3 className="font-['Playfair_Display',serif] text-lg font-bold !text-black group-hover:!text-red-800 transition-colors leading-snug">
-                        <Link href={getArticlePublicUrl(item.slug, item.type)}>
+                        <Link href={getArticlePublicUrl(item.slug, item.type)} prefetch={false}>
                           {item.title}
                         </Link>
                       </h3>

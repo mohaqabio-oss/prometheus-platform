@@ -53,7 +53,7 @@ export default async function PartnersPublicPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {partners.map((partner) => (
-              <Link key={partner.id} href={`/partners/${partner.slug}`}
+              <Link key={partner.id} href={`/partners/${partner.slug}`} prefetch={false}
                 className="group archival-card rounded-2xl overflow-hidden p-6 hover:shadow-2xl transition-all duration-300">
                 {/* Logo */}
                 <div className="flex items-start justify-between gap-4 mb-4">

@@ -98,7 +98,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link href="/admin/articles/new">
+          <Link href="/admin/articles/new" prefetch={false}>
             <Button size="sm" className="gap-1.5 text-xs">
               <PlusCircle className="w-4 h-4" />
               <span>كتابة مقالة جديدة</span>
@@ -110,7 +110,7 @@ export default async function AdminDashboardPage() {
       {/* SUMMARY METRIC CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {mockMetrics.map((metric) => (
-          <Link key={metric.title} href={metric.link}>
+          <Link key={metric.title} href={metric.link} prefetch={false}>
             <Card className="p-5 bg-brand-dark-900/80 border-brand-dark-800 hover:border-brand-orange/40 transition-colors group">
               <div className="flex items-center justify-between mb-3">
                 <div className="w-10 h-10 rounded-lg bg-brand-dark-850 border border-brand-dark-800 flex items-center justify-center">
@@ -180,19 +180,19 @@ export default async function AdminDashboardPage() {
             </p>
 
             <div className="space-y-2 pt-2">
-              <Link href="/admin/articles">
+              <Link href="/admin/articles" prefetch={false}>
                 <Button variant="outline" size="sm" className="w-full justify-between text-xs">
                   <span>إدارة المقالات والمنشورات</span>
                   <ChevronLeft className="w-4 h-4 text-brand-orange" />
                 </Button>
               </Link>
-              <Link href="/admin/members">
+              <Link href="/admin/members" prefetch={false}>
                 <Button variant="outline" size="sm" className="w-full justify-between text-xs">
                   <span>إدارة أعضاء الفريق والساعات</span>
                   <ChevronLeft className="w-4 h-4 text-brand-orange" />
                 </Button>
               </Link>
-              <Link href="/admin/certificates">
+              <Link href="/admin/certificates" prefetch={false}>
                 <Button variant="outline" size="sm" className="w-full justify-between text-xs">
                   <span>إصدار وتوثيق الشهادات</span>
                   <ChevronLeft className="w-4 h-4 text-brand-orange" />

@@ -18,10 +18,8 @@ export default function PrometheusPostLayout({
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-[#E84A0C] font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#E84A0C] animate-pulse" />
-              مجلة بروميثيوس الأكاديمية المحكمة • Prometheus Post
+              النشر العلمي والطلابي • Prometheus Post
             </span>
-            <span className="text-stone-600">|</span>
-            <span>ISSN: 2958-8421 (Online)</span>
             <span className="text-stone-600 hidden sm:inline">|</span>
             <span className="hidden sm:inline">Open Access • CC BY 4.0</span>
           </div>
@@ -29,6 +27,7 @@ export default function PrometheusPostLayout({
           <div className="flex items-center gap-4 text-[11px]">
             <Link
               href="/"
+              prefetch={false}
               className="hover:text-white transition-colors flex items-center gap-1 text-[#E84A0C] font-mono"
             >
               <span>العودة للموقع الرئيسي</span>
@@ -43,7 +42,7 @@ export default function PrometheusPostLayout({
         <div className="container mx-auto max-w-6xl flex h-20 items-center justify-between px-4 sm:px-6">
           
           {/* Journal Branding */}
-          <Link href="/PtPost" className="flex items-center gap-3.5 group">
+          <Link href="/PtPost" prefetch={false} className="flex items-center gap-3.5 group">
             <div className="relative flex items-center justify-center p-2 rounded-xl bg-[#0D1322] border border-white/15 group-hover:border-[#E84A0C] shadow-lg transition-all duration-300">
               <Image
                 src="/logo-dark.PNG"
@@ -68,24 +67,28 @@ export default function PrometheusPostLayout({
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium font-sans">
             <Link
               href="/PtPost/articles"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1"
             >
               الأرشيف والمقالات
             </Link>
             <Link
               href="/PtPost/editorial-board"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1"
             >
               الهيئة التحريرية
             </Link>
             <Link
               href="/PtPost/publication-ethics"
+              prefetch={false}
               className="text-stone-300 hover:text-[#E84A0C] transition-colors py-1"
             >
               سياسات النشر
             </Link>
             <Link
               href="/"
+              prefetch={false}
               className="text-stone-400 hover:text-white transition-colors py-1 font-mono text-[11px]"
             >
               العودة للموقع الرئيسي
@@ -94,7 +97,7 @@ export default function PrometheusPostLayout({
 
           {/* Action Button */}
           <div className="flex items-center gap-3">
-            <Link href="/contact">
+            <Link href="/contact" prefetch={false}>
               <Button
                 size="sm"
                 className="gap-2 text-xs bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl shadow-lg transition-all"
@@ -109,16 +112,16 @@ export default function PrometheusPostLayout({
 
         {/* Mobile Navigation Bar */}
         <div className="md:hidden border-t border-white/5 bg-[#05080F]/95 px-4 py-2.5 flex items-center justify-between text-xs overflow-x-auto gap-4">
-          <Link href="/PtPost/articles" className="text-stone-300 hover:text-[#E84A0C] whitespace-nowrap">
+          <Link href="/PtPost/articles" prefetch={false} className="text-stone-300 hover:text-[#E84A0C] whitespace-nowrap">
             الأرشيف والمقالات
           </Link>
-          <Link href="/PtPost/editorial-board" className="text-stone-300 hover:text-[#E84A0C] whitespace-nowrap">
+          <Link href="/PtPost/editorial-board" prefetch={false} className="text-stone-300 hover:text-[#E84A0C] whitespace-nowrap">
             الهيئة التحريرية
           </Link>
-          <Link href="/PtPost/publication-ethics" className="text-stone-300 hover:text-[#E84A0C] whitespace-nowrap">
+          <Link href="/PtPost/publication-ethics" prefetch={false} className="text-stone-300 hover:text-[#E84A0C] whitespace-nowrap">
             سياسات النشر
           </Link>
-          <Link href="/" className="text-[#E84A0C] whitespace-nowrap font-mono">
+          <Link href="/" prefetch={false} className="text-[#E84A0C] whitespace-nowrap font-mono">
             الموقع الرئيسي ←
           </Link>
         </div>
@@ -155,17 +158,17 @@ export default function PrometheusPostLayout({
               </h4>
               <ul className="space-y-2 font-sans">
                 <li>
-                  <Link href="/PtPost/articles" className="hover:text-[#E84A0C] transition-colors">
+                  <Link href="/PtPost/articles" prefetch={false} className="hover:text-[#E84A0C] transition-colors">
                     الأرشيف والمقالات الأكاديمية
                   </Link>
                 </li>
                 <li>
-                  <Link href="/PtPost/editorial-board" className="hover:text-[#E84A0C] transition-colors">
+                  <Link href="/PtPost/editorial-board" prefetch={false} className="hover:text-[#E84A0C] transition-colors">
                     أعضاء الهيئة التحريرية
                   </Link>
                 </li>
                 <li>
-                  <Link href="/PtPost/publication-ethics" className="hover:text-[#E84A0C] transition-colors">
+                  <Link href="/PtPost/publication-ethics" prefetch={false} className="hover:text-[#E84A0C] transition-colors">
                     أخلاقيات وسياسات النشر
                   </Link>
                 </li>
@@ -187,7 +190,7 @@ export default function PrometheusPostLayout({
 
           <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-stone-500 gap-4">
             <p>© {new Date().getFullYear()} مجلة بروميثيوس الأكاديمية (Prometheus Post). ترخيص المشاع الإبداعي CC BY 4.0.</p>
-            <Link href="/" className="text-stone-400 hover:text-white transition-colors">
+            <Link href="/" prefetch={false} className="text-stone-400 hover:text-white transition-colors">
               العودة للموقع الرئيسي pmthiq.online ←
             </Link>
           </div>

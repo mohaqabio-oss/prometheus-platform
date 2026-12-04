@@ -49,7 +49,7 @@ export default async function AdminProjectsPage() {
             إدارة المشاريع البحثية والأنشطة والدورات والورش العلمية وتعيين أطقم العمل واستخراج شهادات وبار كود QR للمشاركين.
           </p>
         </div>
-        <Link href="/admin/projects/new">
+        <Link href="/admin/projects/new" prefetch={false}>
           <Button className="gap-2 bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl">
             <Plus className="w-4 h-4" />
             إضافة مشروع / نشاط جديد
@@ -63,7 +63,7 @@ export default async function AdminProjectsPage() {
           <FolderGit2 className="w-12 h-12 text-[#6B7280]/40 mx-auto mb-4" />
           <p className="text-[#6B7280] font-cairo text-lg font-bold">لا توجد مشاريع أو أنشطة بعد</p>
           <p className="text-sm text-[#6B7280]/60 mt-2">ابدأ بإنشاء أول مشروع بحثي أو ورشة علمية لبروميثيوس.</p>
-          <Link href="/admin/projects/new">
+          <Link href="/admin/projects/new" prefetch={false}>
             <Button className="mt-6 gap-2 bg-[#E84A0C] hover:bg-[#D03E06] text-white rounded-xl">
               <Plus className="w-4 h-4" /> إنشاء مشروع جديد
             </Button>
@@ -131,7 +131,7 @@ export default async function AdminProjectsPage() {
                 {/* Actions Footer */}
                 <div className="p-5 pt-0">
                   <div className="flex gap-2 pt-3 border-t border-[#6B7280]/20">
-                    <Link href={`/admin/projects/${project.id}/edit`} className="flex-1">
+                    <Link href={`/admin/projects/${project.id}/edit`} prefetch={false} className="flex-1">
                       <Button variant="ghost" size="sm"
                         className="w-full gap-1.5 text-xs text-[#6B7280] hover:text-white hover:bg-[#1A2B4A] rounded-xl">
                         <Edit3 className="w-3.5 h-3.5 text-[#E84A0C]" /> تعديل وإدارة الجلسات

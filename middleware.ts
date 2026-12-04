@@ -18,34 +18,39 @@ export async function middleware(req: NextRequest) {
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
+    pathname.startsWith("/uploads") ||
     pathname.startsWith("/static") ||
     pathname === "/sw.js" ||
+    pathname.startsWith("/workbox-") ||
     pathname === "/favicon.ico" ||
     pathname === "/manifest.webmanifest" ||
-    pathname.includes(".") // e.g. favicon.ico, images, fonts, robots.txt
+    /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|css|js|map|json|txt|xml)$/i.test(pathname)
   ) {
     return NextResponse.next();
   }
 
   // -------------------------------------------------------------
-  // 2. Authentication & RBAC Rules for Admin Area (/admin)
+  // 2. Authentication & RBAC Rules for Admin Area (/admin) & /login
   // -------------------------------------------------------------
-  const cookieToken =
-    req.cookies.get("prometheus_session")?.value ||
-    req.cookies.get("token")?.value ||
-    req.cookies.get("session")?.value ||
-    req.cookies.get("auth_token")?.value;
-
+  const requiresAuthCheck = pathname.startsWith("/admin") || pathname === "/login";
   let session: any = null;
 
-  if (cookieToken) {
-    try {
-      const { payload } = await jwtVerify(cookieToken, encodedKey, {
-        algorithms: ["HS256"],
-      });
-      session = payload;
-    } catch {
-      session = null;
+  if (requiresAuthCheck) {
+    const cookieToken =
+      req.cookies.get("prometheus_session")?.value ||
+      req.cookies.get("token")?.value ||
+      req.cookies.get("session")?.value ||
+      req.cookies.get("auth_token")?.value;
+
+    if (cookieToken) {
+      try {
+        const { payload } = await jwtVerify(cookieToken, encodedKey, {
+          algorithms: ["HS256"],
+        });
+        session = payload;
+      } catch {
+        session = null;
+      }
     }
   }
 
@@ -125,6 +130,7 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/admin") ||
       pathname === "/login" ||
       pathname.startsWith("/api") ||
+      pathname.startsWith("/uploads") ||
       pathname.startsWith("/verify") ||
       pathname.startsWith("/attendance") ||
       pathname.startsWith("/PtPost") ||
@@ -147,8 +153,10 @@ export const config = {
      * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
+     * - uploads / static (public uploads & static files)
+     * - sw.js / workbox-* / manifest.webmanifest / favicon.ico
+     * - common static file extensions
      */
-    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    "/((?!api|_next/static|_next/image|uploads|static|sw\\.js|workbox-.*|manifest\\.webmanifest|favicon\\.ico|.*\\.(?:png|PNG|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|css|js|map)$).*)",
   ],
 };

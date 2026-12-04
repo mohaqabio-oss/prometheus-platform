@@ -289,3 +289,75 @@ figure.tiptap-figure figcaption {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ── KaTeX Mathematical Notation (RTL / LTR Isolation) ── */
+.katex {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+}
+
+.katex-display {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  text-align: center;
+  margin: 1.5rem auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+
+.tiptap-math-inline {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  padding: 0.1rem 0.35rem;
+  margin: 0 0.15rem;
+  border-radius: 0.375rem;
+  background: rgba(232, 74, 12, 0.1);
+  border: 1px solid rgba(232, 74, 12, 0.3);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tiptap-math-inline:hover {
+  background: rgba(232, 74, 12, 0.2);
+  border-color: rgba(232, 74, 12, 0.7);
+}
+
+.tiptap-math-block {
+  display: block;
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  text-align: center;
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  background: rgba(26, 43, 74, 0.35);
+  border: 1px solid rgba(107, 114, 128, 0.3);
+  cursor: pointer;
+  overflow-x: auto;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tiptap-math-block:hover {
+  border-color: rgba(232, 74, 12, 0.7);
+  background: rgba(26, 43, 74, 0.55);
+}
+
+.article-body .math-inline {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  display: inline-block;
+  margin: 0 0.15em;
+}
+
+.article-body .math-block {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  text-align: center;
+  display: block;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}

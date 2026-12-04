@@ -138,6 +138,7 @@ export default async function AcademicEditorialBoardPage() {
                   <div className="pt-2 flex justify-end">
                     <Link
                       href={member.orcidUrl}
+                      prefetch={false}
                       target="_blank"
                       className="inline-flex items-center gap-1.5 text-xs font-mono text-[#E84A0C] hover:underline"
                     >
